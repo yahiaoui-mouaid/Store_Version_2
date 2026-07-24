@@ -1,0 +1,615 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<head>
+
+    <title>{% block title %}Signup{% endblock %}</title>
+
+
+
+<style>
+    :root {
+        /* Light theme (default) */
+        --primary: #6366f1;
+        --primary-hover: #4f46e5;
+        --primary-light: #e0e7ff;
+        --success: #10b981;
+        --success-light: #d1fae5;
+        --error: #ef4444;
+        --error-light: #fee2e2;
+        --bg: #f8fafc;
+        --card-bg: #ffffff;
+        --text: #1e293b;
+        --text-muted: #64748b;
+        --border: #e2e8f0;
+        --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+        --shadow-lg: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+        --toast-bg-success: #d1fae5;
+        --toast-text-success: #065f46;
+        --toast-bg-error: #fee2e2;
+        --toast-text-error: #991b1b;
+    }
+
+    @media (prefers-color-scheme: dark) {
+        :root {
+            --bg: #0f172a;
+            --card-bg: #1e293b;
+            --text: #f1f5f9;
+            --text-muted: #94a3b8;
+            --border: #334155;
+            --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.5), 0 2px 4px -2px rgb(0 0 0 / 0.4);
+            --shadow-lg: 0 20px 25px -5px rgb(0 0 0 / 0.6), 0 8px 10px -6px rgb(0 0 0 / 0.5);
+            --primary-light: #334155;
+            --success-light: #064e3b;
+            --error-light: #7f1d1d;
+            --toast-bg-success: #064e3b;
+            --toast-text-success: #a7f3d0;
+            --toast-bg-error: #7f1d1d;
+            --toast-text-error: #fca5a5;
+        }
+    }
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        background: var(--bg);
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        color: var(--text);
+        transition: background 0.3s ease, color 0.3s ease;
+    }
+
+    /* --- SMALLER CARD --- */
+    .signup-container {
+        width: 100%;
+        max-width: 380px;           /* was 480px */
+        background: var(--card-bg);
+        border-radius: 20px;        /* was 24px */
+        box-shadow: var(--shadow-lg);
+        padding: 32px 28px;         /* was 48px 40px */
+        position: relative;
+        overflow: hidden;
+        transition: background 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .signup-container::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;                /* was 4px */
+        background: linear-gradient(90deg, var(--primary), #8b5cf6);
+    }
+
+    .header {
+        text-align: center;
+        margin-bottom: 24px;        /* was 32px */
+    }
+
+    .header h1 {
+        font-size: 22px;            /* was 28px */
+        font-weight: 700;
+        margin-bottom: 4px;         /* was 8px */
+        background: linear-gradient(135deg, var(--primary), #8b5cf6);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .header p {
+        color: var(--text-muted);
+        font-size: 13px;            /* was 15px */
+    }
+
+    .form-group {
+        margin-bottom: 16px;        /* was 20px */
+        position: relative;
+    }
+
+    .form-group label {
+        display: block;
+        font-size: 11px;            /* was 13px */
+        font-weight: 600;
+        color: var(--text);
+        margin-bottom: 4px;         /* was 6px */
+        text-transform: uppercase;
+        letter-spacing: 0.3px;      /* was 0.4px */
+    }
+
+    .form-group input {
+        width: 100%;
+        padding: 10px 14px;         /* was 14px 16px */
+        border: 2px solid var(--border);
+        border-radius: 10px;        /* was 12px */
+        font-size: 14px;            /* was 15px */
+        font-family: inherit;
+        color: var(--text);
+        background: var(--card-bg);
+        transition: all 0.2s ease;
+        outline: none;
+    }
+
+    .form-group input:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px var(--primary-light); /* was 4px */
+    }
+
+    .form-group input::placeholder {
+        color: var(--text-muted);
+        opacity: 0.7;
+    }
+
+    .form-group input.error {
+        border-color: var(--error);
+        box-shadow: 0 0 0 3px var(--error-light);
+    }
+
+    .error-text {
+        color: var(--error);
+        font-size: 11px;            /* was 12px */
+        margin-top: 3px;            /* was 4px */
+        display: none;
+    }
+
+    .form-group input.error + .error-text {
+        display: block;
+    }
+
+    .row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;                  /* was 16px */
+    }
+
+    .signup-btn {
+        width: 100%;
+        padding: 12px;              /* was 16px */
+        background: linear-gradient(135deg, var(--primary), #8b5cf6);
+        color: white;
+        border: none;
+        border-radius: 10px;        /* was 12px */
+        font-size: 14px;            /* was 16px */
+        font-weight: 600;
+        font-family: inherit;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        margin-top: 4px;            /* was 8px */
+        position: relative;
+        overflow: hidden;
+    }
+
+    .signup-btn:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 8px 16px -4px rgba(99, 102, 241, 0.4); /* lighter shadow */
+    }
+
+    .signup-btn:active {
+        transform: translateY(0);
+    }
+
+    .signup-btn:disabled {
+        opacity: 0.7;
+        cursor: not-allowed;
+        transform: none;
+    }
+
+    .signup-btn .spinner {
+        display: none;
+        width: 18px;                /* was 20px */
+        height: 18px;
+        border: 2px solid rgba(255,255,255,0.3);
+        border-top-color: white;
+        border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+        margin: 0 auto;
+    }
+
+    .signup-btn.loading .btn-text {
+        display: none;
+    }
+
+    .signup-btn.loading .spinner {
+        display: block;
+    }
+
+    @keyframes spin {
+        to { transform: rotate(360deg); }
+    }
+
+    .login-link {
+        text-align: center;
+        margin-top: 18px;           /* was 24px */
+        color: var(--text-muted);
+        font-size: 13px;            /* was 14px */
+    }
+
+    .login-link a {
+        color: var(--primary);
+        text-decoration: none;
+        font-weight: 600;
+        transition: color 0.2s;
+    }
+
+    .login-link a:hover {
+        color: var(--primary-hover);
+        text-decoration: underline;
+    }
+
+    /* Toast Notification - unchanged size, but you can tweak if needed */
+    .toast-container {
+        position: fixed;
+        top: 24px;
+        right: 24px;
+        z-index: 1000;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .toast {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 14px 18px;         /* slightly smaller */
+        border-radius: 12px;
+        font-size: 13px;
+        font-weight: 500;
+        box-shadow: var(--shadow-lg);
+        transform: translateX(120%);
+        opacity: 0;
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        max-width: 340px;
+        min-width: 260px;
+    }
+
+    .toast.show {
+        transform: translateX(0);
+        opacity: 1;
+    }
+
+    .toast.success {
+        background: var(--toast-bg-success);
+        color: var(--toast-text-success);
+        border-left: 4px solid var(--success);
+    }
+
+    .toast.error {
+        background: var(--toast-bg-error);
+        color: var(--toast-text-error);
+        border-left: 4px solid var(--error);
+    }
+
+    .toast-icon {
+        width: 20px;
+        height: 20px;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        font-size: 12px;
+    }
+
+    .toast.success .toast-icon {
+        background: var(--success);
+        color: white;
+    }
+
+    .toast.error .toast-icon {
+        background: var(--error);
+        color: white;
+    }
+
+    .toast-message {
+        flex: 1;
+        line-height: 1.4;
+    }
+
+    .toast-close {
+        background: none;
+        border: none;
+        cursor: pointer;
+        color: inherit;
+        opacity: 0.5;
+        font-size: 16px;
+        padding: 0;
+        width: 20px;
+        height: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: opacity 0.2s;
+    }
+
+    .toast-close:hover {
+        opacity: 1;
+    }
+
+    .particles {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: -1;
+        overflow: hidden;
+    }
+
+    .particle {
+        position: absolute;
+        width: 6px;                 /* was 8px */
+        height: 6px;
+        background: var(--primary);
+        border-radius: 50%;
+        opacity: 0.1;
+        animation: float 20s infinite ease-in-out;
+    }
+
+    @keyframes float {
+        0%, 100% { transform: translateY(0) translateX(0); }
+        25% { transform: translateY(-30px) translateX(20px); }
+        50% { transform: translateY(-15px) translateX(-20px); }
+        75% { transform: translateY(-40px) translateX(10px); }
+    }
+
+    @media (max-width: 440px) {     /* was 520px */
+        .signup-container {
+            padding: 24px 18px;
+            border-radius: 16px;
+        }
+        .row {
+            grid-template-columns: 1fr;
+        }
+        .header h1 {
+            font-size: 20px;
+        }
+    }
+</style>
+
+
+
+</head>
+<body>
+    <div class="particles" id="particles"></div>
+
+    <div class="signup-container">
+        <div class="header">
+            <h1>Create Account</h1>
+            <p>Join us today and get started</p>
+        </div>
+
+        <form id="signupForm" novalidate>
+            <div class="form-group">
+                <label for="email">Email</label>
+                <input type="email" id="email" name="email" placeholder="you@example.com" required>
+                <span class="error-text">Email is required</span>
+            </div>
+
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input type="text" id="username" name="username" placeholder="johndoe" required>
+                <span class="error-text">Username is required</span>
+            </div>
+
+            <div class="row">
+                <div class="form-group">
+                    <label for="first_name">First Name</label>
+                    <input type="text" id="first_name" name="first_name" placeholder="John" required>
+                    <span class="error-text">Required</span>
+                </div>
+                <div class="form-group">
+                    <label for="last_name">Last Name</label>
+                    <input type="text" id="last_name" name="last_name" placeholder="Doe" required>
+                    <span class="error-text">Required</span>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="phone_number">Phone Number</label>
+                <input 
+                    type="tel" 
+                    id="phone_number" 
+                    name="phone_number" 
+                    placeholder="0551 23 45 67" 
+                    pattern="^0[5-7][0-9]{8}$"
+                    title="Please enter a valid Algerian phone number (e.g., 0551234567, 0661234567, 0771234567)"
+                    required
+                >
+                <span class="error-text">Please enter a valid Algerian phone number (10 digits starting with 05, 06, or 07)</span>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" placeholder="••••••••" required>
+                <span class="error-text">Password is required</span>
+            </div>
+
+            <div class="form-group">
+                <label for="re_password">Confirm Password</label>
+                <input type="password" id="re_password" name="re_password" placeholder="••••••••" required>
+                <span class="error-text">Passwords do not match</span>
+            </div>
+
+            <button type="submit" class="signup-btn" id="submitBtn">
+                <span class="btn-text">Create Account</span>
+                <div class="spinner"></div>
+            </button>
+        </form>
+
+        <div class="login-link">
+            Already have an account? <a href="/login/">Log in</a>
+        </div>
+    </div>
+
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script>
+        // Create floating particles
+        const particlesContainer = document.getElementById('particles');
+        for (let i = 0; i < 15; i++) {
+            const particle = document.createElement('div');
+            particle.className = 'particle';
+            particle.style.left = Math.random() * 100 + '%';
+            particle.style.top = Math.random() * 100 + '%';
+            particle.style.animationDelay = Math.random() * 20 + 's';
+            particle.style.animationDuration = (15 + Math.random() * 10) + 's';
+            particle.style.width = (4 + Math.random() * 8) + 'px';
+            particle.style.height = particle.style.width;
+            particlesContainer.appendChild(particle);
+        }
+
+        const form = document.getElementById('signupForm');
+        const submitBtn = document.getElementById('submitBtn');
+        const toastContainer = document.getElementById('toastContainer');
+
+        function showToast(message, type = 'success') {
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+
+            const icon = type === 'success' ? '✓' : '✕';
+
+            toast.innerHTML = `
+                <div class="toast-icon">${icon}</div>
+                <div class="toast-message">${message}</div>
+                <button class="toast-close" onclick="this.parentElement.remove()">×</button>
+            `;
+
+            toastContainer.appendChild(toast);
+
+            // Trigger animation
+            requestAnimationFrame(() => {
+                toast.classList.add('show');
+            });
+
+            // Auto remove after 3 seconds
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => toast.remove(), 400);
+            }, 3000);
+        }
+
+        function validateForm() {
+            let isValid = true;
+            const fields = ['email', 'username', 'first_name', 'last_name', 'phone_number', 'password', 're_password'];
+
+            fields.forEach(field => {
+                const input = document.getElementById(field);
+                const errorText = input.nextElementSibling;
+
+                if (!input.value.trim()) {
+                    input.classList.add('error');
+                    errorText.textContent = field.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase()) + ' is required';
+                    isValid = false;
+                } else {
+                    input.classList.remove('error');
+                }
+            });
+
+            // Validate Algerian phone number format
+            const phoneInput = document.getElementById('phone_number');
+            const phoneValue = phoneInput.value.trim();
+            const algerianPhoneRegex = /^0[5-7][0-9]{8}$/;
+
+            if (phoneValue && !algerianPhoneRegex.test(phoneValue)) {
+                phoneInput.classList.add('error');
+                phoneInput.nextElementSibling.textContent = 'Please enter a valid Algerian phone number (10 digits starting with 05, 06, or 07)';
+                isValid = false;
+            }
+
+            // Check password match
+            const password = document.getElementById('password');
+            const rePassword = document.getElementById('re_password');
+
+            if (password.value && rePassword.value && password.value !== rePassword.value) {
+                rePassword.classList.add('error');
+                rePassword.nextElementSibling.textContent = 'Passwords do not match';
+                isValid = false;
+            }
+
+            return isValid;
+        }
+
+        // Remove error state on input
+        form.querySelectorAll('input').forEach(input => {
+            input.addEventListener('input', function() {
+                this.classList.remove('error');
+            });
+        });
+
+        form.addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            if (!validateForm()) return;
+
+            submitBtn.disabled = true;
+            submitBtn.classList.add('loading');
+
+            const formData = {
+                email: document.getElementById('email').value.trim(),
+                username: document.getElementById('username').value.trim(),
+                first_name: document.getElementById('first_name').value.trim(),
+                last_name: document.getElementById('last_name').value.trim(),
+                phone_number: document.getElementById('phone_number').value.trim(),
+                password: document.getElementById('password').value,
+                re_password: document.getElementById('re_password').value
+            };
+
+            try {
+                const response = await fetch('http://127.0.0.1:8000/api/auth/users/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify(formData)
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    showToast('Account created successfully! Redirecting...', 'success');
+                    setTimeout(() => {
+                        window.location.href = '/login/';
+                    }, 3000);
+                } else {
+                    // Handle Djoser error format
+                    let errorMessage = 'Something went wrong. Please try again.';
+
+                    if (data && typeof data === 'object') {
+                        const errors = [];
+                        for (const [field, messages] of Object.entries(data)) {
+                            if (Array.isArray(messages)) {
+                                errors.push(`${field}: ${messages.join(', ')}`);
+                            } else if (typeof messages === 'string') {
+                                errors.push(`${field}: ${messages}`);
+                            }
+                        }
+                        if (errors.length > 0) {
+                            errorMessage = errors.join('<br>');
+                        }
+                    }
+
+                    showToast(errorMessage, 'error');
+                }
+            } catch (error) {
+                showToast('Network error. Please check your connection.', 'error');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.classList.remove('loading');
+            }
+        });
+    </script>
+</body>
+
+{% endblock %}

@@ -1,0 +1,1388 @@
+{% extends 'base.html' %}
+
+{% block content %}
+{% load static %}
+
+<!-- Shop Hardware: Complete PLP & PDP Template -->
+<style>
+    :root {
+        --bg: #f5f6f8;
+        --white: #ffffff;
+        --text: #1a1a2e;
+        --text-light: #555;
+        --border: #e2e5ea;
+        --accent: #0066ff;
+        --accent-hover: #0052cc;
+        --green: #0d9e6c;
+        --red: #d9303c;
+        --orange: #f0a030;
+        --star: #f5a623;
+        --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.06);
+        --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.1);
+        --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.14);
+        --radius-sm: 8px;
+        --radius: 12px;
+        --radius-lg: 16px;
+        --transition: 0.2s ease;
+    }
+
+    * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+    }
+
+    .shop-hardware {
+        font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+        background: var(--bg);
+        min-height: 100vh;
+        color: var(--text);
+        line-height: 1.5;
+    }
+
+    /* ── Breadcrumb ───────────────────── */
+    .breadcrumb {
+        background: var(--white);
+        border-bottom: 1px solid var(--border);
+        padding: 12px 0;
+    }
+    .breadcrumb-inner {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 0 28px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.875rem;
+        color: var(--text-light);
+    }
+    .breadcrumb a {
+        color: var(--text-light);
+        text-decoration: none;
+        transition: color var(--transition);
+    }
+    .breadcrumb a:hover {
+        color: var(--accent);
+    }
+    .breadcrumb .sep {
+        user-select: none;
+        color: #bbb;
+    }
+    .breadcrumb .current {
+        color: var(--text);
+        font-weight: 600;
+    }
+
+    /* ── Page Header ──────────────────── */
+    .page-header {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 20px 28px 8px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+    }
+    .page-header h1 {
+        font-size: 1.75rem;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+    }
+    .page-header .result-count {
+        font-size: 0.9rem;
+        color: var(--text-light);
+    }
+
+    /* ── Toolbar ──────────────────────── */
+    .toolbar {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+    .sort-select {
+        padding: 10px 36px 10px 14px;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        font-size: 0.9rem;
+        background: var(--white);
+        cursor: pointer;
+        appearance: none;
+        -webkit-appearance: none;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23555' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 12px center;
+        transition: border var(--transition), box-shadow var(--transition);
+        min-width: 180px;
+    }
+    .sort-select:focus {
+        outline: none;
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(0, 102, 255, 0.1);
+    }
+    .view-toggle {
+        display: flex;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        overflow: hidden;
+    }
+    .view-toggle button {
+        padding: 10px 14px;
+        border: none;
+        background: var(--white);
+        cursor: pointer;
+        transition: all var(--transition);
+        font-size: 0.85rem;
+    }
+    .view-toggle button.active {
+        background: var(--accent);
+        color: #fff;
+    }
+    .view-toggle button:not(.active):hover {
+        background: #f0f3f8;
+    }
+
+    /* ── Mobile Filter Toggle ─────────── */
+    .mobile-filter-btn {
+        display: none;
+        padding: 10px 18px;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        background: var(--white);
+        cursor: pointer;
+        font-weight: 600;
+        font-size: 0.9rem;
+        align-items: center;
+        gap: 6px;
+    }
+
+    /* ── Main Layout ──────────────────── */
+    .shop-layout {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 16px 28px 40px;
+        display: flex;
+        gap: 28px;
+        align-items: flex-start;
+    }
+
+    /* ── Sidebar / Filters ────────────── */
+    .filters-sidebar {
+        width: 270px;
+        min-width: 270px;
+        background: var(--white);
+        border-radius: var(--radius);
+        padding: 20px 18px;
+        box-shadow: var(--shadow-sm);
+        border: 1px solid var(--border);
+        position: sticky;
+        top: 20px;
+        max-height: calc(100vh - 40px);
+        overflow-y: auto;
+        transition: transform var(--transition), opacity var(--transition);
+    }
+    .filters-sidebar h3 {
+        font-size: 1.05rem;
+        font-weight: 700;
+        margin-bottom: 6px;
+    }
+    .filters-sidebar .clear-all {
+        font-size: 0.8rem;
+        color: var(--accent);
+        cursor: pointer;
+        background: none;
+        border: none;
+        float: right;
+        margin-top: 2px;
+    }
+    .filters-sidebar .clear-all:hover {
+        text-decoration: underline;
+    }
+    .filter-section {
+        border-top: 1px solid var(--border);
+        margin-top: 16px;
+        padding-top: 16px;
+    }
+    .filter-section:first-of-type {
+        border-top: none;
+        margin-top: 8px;
+        padding-top: 0;
+    }
+    .filter-section h4 {
+        font-size: 0.9rem;
+        font-weight: 700;
+        margin-bottom: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        cursor: pointer;
+    }
+    .filter-section h4 .arrow {
+        font-size: 0.7rem;
+        transition: transform var(--transition);
+    }
+    .filter-section.collapsed .filter-options {
+        display: none;
+    }
+    .filter-section.collapsed h4 .arrow {
+        transform: rotate(-90deg);
+    }
+    .filter-options {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+    .filter-option {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        cursor: pointer;
+        font-size: 0.875rem;
+    }
+    .filter-option input[type="checkbox"] {
+        accent-color: var(--accent);
+        width: 17px;
+        height: 17px;
+        cursor: pointer;
+    }
+    .filter-option .count {
+        margin-left: auto;
+        color: #999;
+        font-size: 0.78rem;
+    }
+    .filter-option:hover {
+        color: var(--accent);
+    }
+
+    /* Price Range */
+    .price-range-inputs {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+    }
+    .price-range-inputs input {
+        width: 100%;
+        padding: 9px 10px;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        font-size: 0.85rem;
+    }
+    .price-range-inputs input:focus {
+        outline: none;
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(0, 102, 255, 0.08);
+    }
+    .price-range-inputs span {
+        color: #999;
+    }
+    .apply-price {
+        margin-top: 8px;
+        padding: 8px 16px;
+        background: var(--accent);
+        color: #fff;
+        border: none;
+        border-radius: var(--radius-sm);
+        cursor: pointer;
+        font-weight: 600;
+        font-size: 0.85rem;
+        width: 100%;
+        transition: background var(--transition);
+    }
+    .apply-price:hover {
+        background: var(--accent-hover);
+    }
+
+    /* ── Product Grid ─────────────────── */
+    .products-area {
+        flex: 1;
+        min-width: 0;
+    }
+    .product-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+        gap: 20px;
+    }
+    .product-grid.list-view {
+        grid-template-columns: 1fr;
+    }
+
+    /* Product Card */
+    .product-card {
+        background: var(--white);
+        border-radius: var(--radius);
+        border: 1px solid var(--border);
+        overflow: hidden;
+        box-shadow: var(--shadow-sm);
+        transition: box-shadow var(--transition), transform var(--transition);
+        cursor: pointer;
+        position: relative;
+        display: flex;
+        flex-direction: column;
+    }
+    .product-card:hover {
+        box-shadow: var(--shadow-md);
+        transform: translateY(-3px);
+    }
+    .product-card .img-wrapper {
+        position: relative;
+        background: #f9fafb;
+        aspect-ratio: 1 / 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        padding: 16px;
+    }
+    .product-card .img-wrapper img {
+        max-width: 85%;
+        max-height: 85%;
+        object-fit: contain;
+        transition: transform 0.35s ease;
+    }
+    .product-card:hover .img-wrapper img {
+        transform: scale(1.06);
+    }
+    .badge-stock {
+        position: absolute;
+        top: 10px;
+        left: 10px;
+        padding: 4px 10px;
+        border-radius: 20px;
+        font-size: 0.72rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+    }
+    .badge-instock {
+        background: #d4f5e8;
+        color: #0a6e4a;
+    }
+    .badge-lowstock {
+        background: #fef3d6;
+        color: #8a6100;
+    }
+    .badge-outstock {
+        background: #fde4e6;
+        color: #a8202a;
+    }
+    .wishlist-btn {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        border: none;
+        background: rgba(255, 255, 255, 0.85);
+        cursor: pointer;
+        font-size: 1rem;
+        transition: all var(--transition);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: var(--shadow-sm);
+    }
+    .wishlist-btn:hover {
+        background: #fff;
+        transform: scale(1.1);
+    }
+    .wishlist-btn.liked {
+        color: #e03040;
+    }
+    .card-body {
+        padding: 14px 16px;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+    }
+    .card-brand {
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--text-light);
+        margin-bottom: 3px;
+    }
+    .card-title {
+        font-weight: 600;
+        font-size: 0.95rem;
+        margin-bottom: 4px;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        line-height: 1.35;
+    }
+    .card-specs-mini {
+        font-size: 0.78rem;
+        color: var(--text-light);
+        margin-bottom: 6px;
+    }
+    .card-rating {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        font-size: 0.8rem;
+        margin-bottom: 8px;
+    }
+    .stars {
+        color: var(--star);
+        letter-spacing: 1px;
+    }
+    .rating-count {
+        color: #999;
+        font-size: 0.75rem;
+    }
+    .card-price-row {
+        display: flex;
+        align-items: baseline;
+        gap: 6px;
+        margin-top: auto;
+        flex-wrap: wrap;
+    }
+    .card-price {
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: var(--text);
+    }
+    .card-price-old {
+        font-size: 0.85rem;
+        color: #999;
+        text-decoration: line-through;
+    }
+    .card-discount {
+        font-size: 0.75rem;
+        color: var(--green);
+        font-weight: 600;
+    }
+    .add-cart-btn-sm {
+        margin-top: 10px;
+        width: 100%;
+        padding: 10px;
+        border: 2px solid var(--accent);
+        background: transparent;
+        color: var(--accent);
+        border-radius: var(--radius-sm);
+        font-weight: 700;
+        font-size: 0.85rem;
+        cursor: pointer;
+        transition: all var(--transition);
+    }
+    .add-cart-btn-sm:hover {
+        background: var(--accent);
+        color: #fff;
+    }
+    .add-cart-btn-sm.out-of-stock {
+        border-color: #ccc;
+        color: #aaa;
+        cursor: not-allowed;
+        pointer-events: none;
+    }
+
+    /* List View Card Overrides */
+    .product-grid.list-view .product-card {
+        flex-direction: row;
+    }
+    .product-grid.list-view .img-wrapper {
+        width: 200px;
+        min-width: 200px;
+        aspect-ratio: auto;
+        height: auto;
+    }
+    .product-grid.list-view .card-body {
+        flex: 1;
+    }
+
+    /* ── Pagination ───────────────────── */
+    .pagination {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 6px;
+        margin-top: 32px;
+        flex-wrap: wrap;
+    }
+    .pagination button,
+    .pagination span {
+        min-width: 38px;
+        height: 38px;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border);
+        background: var(--white);
+        cursor: pointer;
+        font-weight: 500;
+        font-size: 0.9rem;
+        transition: all var(--transition);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .pagination button:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+    }
+    .pagination .active-page {
+        background: var(--accent);
+        color: #fff;
+        border-color: var(--accent);
+        font-weight: 700;
+    }
+    .pagination .disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+        pointer-events: none;
+    }
+
+    /* ── Overlay (Mobile Filters) ─────── */
+    .overlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 90;
+    }
+    .overlay.active {
+        display: block;
+    }
+
+    /* ── PDP Modal / Inline Detail ────── */
+    .pdp-overlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        z-index: 100;
+        background: rgba(0, 0, 0, 0.6);
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+    }
+    .pdp-overlay.active {
+        display: flex;
+    }
+    .pdp-modal {
+        background: var(--white);
+        border-radius: var(--radius-lg);
+        max-width: 960px;
+        width: 100%;
+        max-height: 90vh;
+        overflow-y: auto;
+        box-shadow: var(--shadow-lg);
+        position: relative;
+        display: flex;
+        flex-wrap: wrap;
+    }
+    .pdp-close {
+        position: absolute;
+        top: 16px;
+        right: 20px;
+        z-index: 10;
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        border: none;
+        background: rgba(0, 0, 0, 0.06);
+        cursor: pointer;
+        font-size: 1.2rem;
+        transition: background var(--transition);
+    }
+    .pdp-close:hover {
+        background: rgba(0, 0, 0, 0.15);
+    }
+    .pdp-gallery {
+        flex: 1 1 400px;
+        padding: 28px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        background: #fafbfc;
+        border-radius: var(--radius-lg) 0 0 var(--radius-lg);
+    }
+    .pdp-main-img {
+        width: 100%;
+        max-height: 380px;
+        object-fit: contain;
+    }
+    .pdp-thumbs {
+        display: flex;
+        gap: 10px;
+        margin-top: 16px;
+    }
+    .pdp-thumb {
+        width: 56px;
+        height: 56px;
+        border-radius: var(--radius-sm);
+        border: 2px solid transparent;
+        cursor: pointer;
+        object-fit: cover;
+        background: #fff;
+        transition: border var(--transition);
+    }
+    .pdp-thumb.active,
+    .pdp-thumb:hover {
+        border-color: var(--accent);
+    }
+    .pdp-info {
+        flex: 1 1 380px;
+        padding: 28px 28px 28px 8px;
+    }
+    .pdp-brand {
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        font-size: 0.78rem;
+        color: var(--text-light);
+    }
+    .pdp-title {
+        font-size: 1.4rem;
+        font-weight: 700;
+        margin: 4px 0 8px;
+    }
+    .pdp-rating {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-bottom: 10px;
+    }
+    .pdp-price-block {
+        display: flex;
+        align-items: baseline;
+        gap: 10px;
+        margin: 14px 0;
+    }
+    .pdp-price {
+        font-size: 1.8rem;
+        font-weight: 700;
+    }
+    .pdp-price-old {
+        font-size: 1.1rem;
+        color: #999;
+        text-decoration: line-through;
+    }
+    .pdp-stock {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 14px;
+        border-radius: 20px;
+        font-weight: 600;
+        font-size: 0.85rem;
+        margin-bottom: 16px;
+    }
+    .pdp-stock.in-stock {
+        background: #d4f5e8;
+        color: #0a6e4a;
+    }
+    .pdp-stock.low-stock {
+        background: #fef3d6;
+        color: #8a6100;
+    }
+    .pdp-stock.out-of-stock {
+        background: #fde4e6;
+        color: #a8202a;
+    }
+    .pdp-stock-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+    }
+    .pdp-stock.in-stock .pdp-stock-dot {
+        background: #0d9e6c;
+    }
+    .pdp-stock.low-stock .pdp-stock-dot {
+        background: #f0a030;
+    }
+    .pdp-stock.out-of-stock .pdp-stock-dot {
+        background: #d9303c;
+    }
+    .pdp-specs-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 16px 0;
+        font-size: 0.875rem;
+    }
+    .pdp-specs-table td {
+        padding: 8px 0;
+        border-bottom: 1px solid var(--border);
+        vertical-align: top;
+    }
+    .pdp-specs-table .spec-label {
+        color: var(--text-light);
+        width: 130px;
+        font-weight: 500;
+    }
+    .pdp-add-cart {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        flex-wrap: wrap;
+        margin-top: 12px;
+    }
+    .qty-input {
+        width: 60px;
+        padding: 10px;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        text-align: center;
+        font-size: 0.95rem;
+    }
+    .btn-add-cart {
+        flex: 1;
+        min-width: 160px;
+        padding: 13px 24px;
+        background: var(--accent);
+        color: #fff;
+        border: none;
+        border-radius: var(--radius-sm);
+        font-weight: 700;
+        font-size: 0.95rem;
+        cursor: pointer;
+        transition: background var(--transition), transform var(--transition);
+        letter-spacing: 0.02em;
+    }
+    .btn-add-cart:hover {
+        background: var(--accent-hover);
+        transform: translateY(-1px);
+    }
+    .btn-add-cart:disabled {
+        background: #bbb;
+        cursor: not-allowed;
+        transform: none;
+    }
+
+    /* ── Toast ────────────────────────── */
+    .toast {
+        position: fixed;
+        bottom: 30px;
+        right: 30px;
+        background: #1a1a2e;
+        color: #fff;
+        padding: 14px 22px;
+        border-radius: var(--radius-sm);
+        font-weight: 600;
+        font-size: 0.9rem;
+        z-index: 200;
+        opacity: 0;
+        transform: translateY(20px);
+        pointer-events: none;
+        transition: all 0.35s ease;
+    }
+    .toast.show {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    /* ── Responsive ───────────────────── */
+    @media (max-width: 1024px) {
+        .filters-sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 95;
+            height: 100vh;
+            max-height: 100vh;
+            border-radius: 0;
+            transform: translateX(-100%);
+            width: 290px;
+            box-shadow: var(--shadow-lg);
+        }
+        .filters-sidebar.mobile-open {
+            transform: translateX(0);
+        }
+        .mobile-filter-btn {
+            display: flex;
+        }
+        .shop-layout {
+            padding: 12px 16px 32px;
+        }
+        .page-header {
+            padding: 14px 16px 4px;
+        }
+        .product-grid {
+            grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+            gap: 14px;
+        }
+        .pdp-modal {
+            flex-direction: column;
+        }
+        .pdp-gallery {
+            border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+        }
+        .pdp-info {
+            padding: 20px;
+        }
+    }
+    @media (max-width: 600px) {
+        .product-grid {
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+        .card-body {
+            padding: 10px 12px;
+        }
+        .card-title {
+            font-size: 0.82rem;
+        }
+        .card-price {
+            font-size: 1rem;
+        }
+        .toolbar {
+            width: 100%;
+            justify-content: space-between;
+        }
+        .sort-select {
+            min-width: 140px;
+            font-size: 0.8rem;
+        }
+        .pdp-add-cart {
+            flex-direction: column;
+        }
+        .btn-add-cart {
+            width: 100%;
+        }
+    }
+</style>
+
+<div class="shop-hardware">
+    <!-- Breadcrumb -->
+    <nav class="breadcrumb">
+        <div class="breadcrumb-inner">
+            <a href="/">Home</a>
+            <span class="sep">›</span>
+            <span class="current">Products</span>
+        </div>
+    </nav>
+
+    <!-- Page Header -->
+    <div class="page-header">
+        <div>
+            <h1>Shop Hardware</h1>
+            <p class="result-count">Showing <strong>24</strong> of <strong>156</strong> products</p>
+        </div>
+        <div class="toolbar">
+            <button class="mobile-filter-btn" onclick="toggleMobileFilters()" aria-label="Open filters">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="6" x2="20" y2="6"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="6" y1="18" x2="18" y2="18"/></svg>
+                Filters
+            </button>
+            <select class="sort-select" id="sortSelect" onchange="handleSort()" aria-label="Sort products">
+                <option value="popularity">Sort: Popularity</option>
+                <option value="newest">Sort: Newest</option>
+                <option value="price-low">Sort: Price (Low → High)</option>
+                <option value="price-high">Sort: Price (High → Low)</option>
+            </select>
+            <div class="view-toggle">
+                <button class="active" onclick="setView('grid', this)" aria-label="Grid view">⊞</button>
+                <button onclick="setView('list', this)" aria-label="List view">☰</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Layout -->
+    <div class="shop-layout">
+        <!-- Overlay for mobile -->
+        <div class="overlay" id="filterOverlay" onclick="closeMobileFilters()"></div>
+
+        <!-- Filters Sidebar -->
+        <aside class="filters-sidebar" id="filtersSidebar">
+            <h3>Filters <button class="clear-all" onclick="clearAllFilters()">Clear All</button></h3>
+
+            <!-- Brand Filter -->
+            <div class="filter-section" id="filterBrand">
+                <h4 onclick="toggleFilterSection(this)">Brand <span class="arrow">▼</span></h4>
+                <div class="filter-options">
+                    <label class="filter-option"><input type="checkbox" value="nvidia" onchange="applyFilters()"> NVIDIA <span class="count">(42)</span></label>
+                    <label class="filter-option"><input type="checkbox" value="amd" onchange="applyFilters()"> AMD <span class="count">(38)</span></label>
+                    <label class="filter-option"><input type="checkbox" value="intel" onchange="applyFilters()"> Intel <span class="count">(29)</span></label>
+                    <label class="filter-option"><input type="checkbox" value="corsair" onchange="applyFilters()"> Corsair <span class="count">(21)</span></label>
+                    <label class="filter-option"><input type="checkbox" value="samsung" onchange="applyFilters()"> Samsung <span class="count">(18)</span></label>
+                    <label class="filter-option"><input type="checkbox" value="asus" onchange="applyFilters()"> ASUS <span class="count">(15)</span></label>
+                    <label class="filter-option"><input type="checkbox" value="gskill" onchange="applyFilters()"> G.Skill <span class="count">(12)</span></label>
+                </div>
+            </div>
+
+            <!-- Price Range -->
+            <div class="filter-section" id="filterPrice">
+                <h4 onclick="toggleFilterSection(this)">Price Range <span class="arrow">▼</span></h4>
+                <div class="filter-options">
+                    <div class="price-range-inputs">
+                        <input type="number" id="priceMin" placeholder="Min" value="" onkeydown="if(event.key==='Enter')applyPriceRange()">
+                        <span>–</span>
+                        <input type="number" id="priceMax" placeholder="Max" value="" onkeydown="if(event.key==='Enter')applyPriceRange()">
+                    </div>
+                    <button class="apply-price" onclick="applyPriceRange()">Apply</button>
+                </div>
+            </div>
+
+            <!-- RAM Specification -->
+            <div class="filter-section" id="filterRAM">
+                <h4 onclick="toggleFilterSection(this)">RAM <span class="arrow">▼</span></h4>
+                <div class="filter-options">
+                    <label class="filter-option"><input type="checkbox" value="8gb" onchange="applyFilters()"> 8 GB <span class="count">(22)</span></label>
+                    <label class="filter-option"><input type="checkbox" value="16gb" onchange="applyFilters()"> 16 GB <span class="count">(48)</span></label>
+                    <label class="filter-option"><input type="checkbox" value="32gb" onchange="applyFilters()"> 32 GB <span class="count">(35)</span></label>
+                    <label class="filter-option"><input type="checkbox" value="64gb" onchange="applyFilters()"> 64 GB <span class="count">(14)</span></label>
+                    <label class="filter-option"><input type="checkbox" value="128gb" onchange="applyFilters()"> 128 GB <span class="count">(3)</span></label>
+                </div>
+            </div>
+
+            <!-- Storage Specification -->
+            <div class="filter-section" id="filterStorage">
+                <h4 onclick="toggleFilterSection(this)">Storage <span class="arrow">▼</span></h4>
+                <div class="filter-options">
+                    <label class="filter-option"><input type="checkbox" value="256gb" onchange="applyFilters()"> 256 GB <span class="count">(16)</span></label>
+                    <label class="filter-option"><input type="checkbox" value="512gb" onchange="applyFilters()"> 512 GB <span class="count">(28)</span></label>
+                    <label class="filter-option"><input type="checkbox" value="1tb" onchange="applyFilters()"> 1 TB <span class="count">(34)</span></label>
+                    <label class="filter-option"><input type="checkbox" value="2tb" onchange="applyFilters()"> 2 TB <span class="count">(19)</span></label>
+                    <label class="filter-option"><input type="checkbox" value="4tb" onchange="applyFilters()"> 4 TB+ <span class="count">(7)</span></label>
+                </div>
+            </div>
+
+            <!-- Stock Status -->
+            <div class="filter-section" id="filterStock">
+                <h4 onclick="toggleFilterSection(this)">Availability <span class="arrow">▼</span></h4>
+                <div class="filter-options">
+                    <label class="filter-option"><input type="checkbox" value="in-stock" onchange="applyFilters()"> In Stock <span class="count">(130)</span></label>
+                    <label class="filter-option"><input type="checkbox" value="low-stock" onchange="applyFilters()"> Low Stock <span class="count">(18)</span></label>
+                    <label class="filter-option"><input type="checkbox" value="out-of-stock" onchange="applyFilters()"> Out of Stock <span class="count">(8)</span></label>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Products Grid -->
+        <div class="products-area">
+            <div class="product-grid" id="productGrid">
+                <!-- Product cards rendered by JS -->
+            </div>
+
+            <!-- Pagination -->
+            <div class="pagination" id="pagination">
+                <button class="disabled" disabled>‹ Prev</button>
+                <span class="active-page">1</span>
+                <button>2</button>
+                <button>3</button>
+                <button>4</button>
+                <span>…</span>
+                <button>7</button>
+                <button>Next ›</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- PDP Modal -->
+    <div class="pdp-overlay" id="pdpOverlay">
+        <div class="pdp-modal" id="pdpModal">
+            <button class="pdp-close" onclick="closePDP()" aria-label="Close detail">✕</button>
+            <div class="pdp-gallery">
+                <img class="pdp-main-img" id="pdpMainImg" src="" alt="Product image">
+                <div class="pdp-thumbs" id="pdpThumbs"></div>
+            </div>
+            <div class="pdp-info">
+                <div class="pdp-brand" id="pdpBrand"></div>
+                <h2 class="pdp-title" id="pdpTitle"></h2>
+                <div class="pdp-rating" id="pdpRating"></div>
+                <div class="pdp-price-block">
+                    <span class="pdp-price" id="pdpPrice"></span>
+                    <span class="pdp-price-old" id="pdpPriceOld"></span>
+                    <span id="pdpDiscount" style="color:#0d9e6c;font-weight:600;"></span>
+                </div>
+                <div class="pdp-stock" id="pdpStock"></div>
+                <table class="pdp-specs-table" id="pdpSpecsTable"></table>
+                <div class="pdp-add-cart">
+                    <input type="number" class="qty-input" id="pdpQty" value="1" min="1" max="99" aria-label="Quantity">
+                    <button class="btn-add-cart" id="pdpAddCartBtn" onclick="addToCartFromPDP()">Add to Cart</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast"></div>
+</div>
+
+<script>
+    // ──────────────────────────────────────
+    // Sample Product Data
+    // ──────────────────────────────────────
+    const products = [
+        { id: 1, brand: 'NVIDIA', name: 'GeForce RTX 4090 Founders Edition', price: 1599.99, oldPrice: 1799.99,
+            rating: 4.9, reviews: 342, stock: 'in-stock', ram: '24gb', storage: 'n/a', category: 'gpu',
+            image: 'https://placehold.co/500x500/1a1a2e/white?text=RTX+4090', thumbs: [
+                'https://placehold.co/100x100/1a1a2e/white?text=RTX4090',
+                'https://placehold.co/100x100/2a2a3e/white?text=Angle1',
+                'https://placehold.co/100x100/3a3a4e/white?text=Angle2'
+            ], specs: { 'GPU Chip': 'AD102', 'CUDA Cores': '16,384', 'Memory': '24 GB GDDR6X',
+            'Memory Bus': '384-bit', 'Boost Clock': '2.52 GHz', 'TDP': '450W' } },
+        { id: 2, brand: 'AMD', name: 'Ryzen 9 7950X3D Processor', price: 649.99, oldPrice: 749.99, rating: 4.8,
+            reviews: 215, stock: 'in-stock', ram: 'n/a', storage: 'n/a', category: 'cpu',
+            image: 'https://placehold.co/500x500/cc3300/white?text=Ryzen+9', thumbs: [
+                'https://placehold.co/100x100/cc3300/white?text=CPU1',
+                'https://placehold.co/100x100/dd4400/white?text=CPU2'
+            ], specs: { 'Cores': '16', 'Threads': '32', 'Base Clock': '4.2 GHz', 'Boost Clock': '5.7 GHz',
+                'L3 Cache': '128 MB', 'TDP': '120W' } },
+        { id: 3, brand: 'Corsair', name: 'Vengeance RGB Pro 32GB DDR5', price: 119.99, oldPrice: 149.99, rating: 4.7,
+            reviews: 189, stock: 'low-stock', ram: '32gb', storage: 'n/a', category: 'ram',
+            image: 'https://placehold.co/500x500/ff6600/white?text=Corsair+32GB', thumbs: [
+                'https://placehold.co/100x100/ff6600/white?text=RAM1'
+            ], specs: { 'Capacity': '32 GB (2×16 GB)', 'Speed': 'DDR5-6000', 'CAS Latency': '30',
+                'RGB': 'Yes', 'Voltage': '1.35V' } },
+        { id: 4, brand: 'Samsung', name: '990 Pro 2TB NVMe SSD', price: 189.99, oldPrice: 229.99, rating: 4.9,
+            reviews: 421, stock: 'in-stock', ram: 'n/a', storage: '2tb', category: 'storage',
+            image: 'https://placehold.co/500x500/0033cc/white?text=Samsung+990+Pro', thumbs: [
+                'https://placehold.co/100x100/0033cc/white?text=SSD1',
+                'https://placehold.co/100x100/0044dd/white?text=SSD2'
+            ], specs: { 'Capacity': '2 TB', 'Interface': 'PCIe 4.0 x4', 'Read Speed': '7,450 MB/s',
+                'Write Speed': '6,900 MB/s', 'Form Factor': 'M.2 2280' } },
+        { id: 5, brand: 'ASUS', name: 'ROG Strix Z790-E Gaming WiFi', price: 499.99, oldPrice: 549.99, rating: 4.6,
+            reviews: 98, stock: 'in-stock', ram: 'n/a', storage: 'n/a', category: 'motherboard',
+            image: 'https://placehold.co/500x500/6600cc/white?text=ASUS+Z790', thumbs: [
+                'https://placehold.co/100x100/6600cc/white?text=MB1'
+            ], specs: { 'Socket': 'LGA 1700', 'Chipset': 'Z790', 'RAM Slots': '4× DDR5', 'PCIe': '5.0',
+                'WiFi': 'WiFi 6E' } },
+        { id: 6, brand: 'Intel', name: 'Core i9-14900K Processor', price: 579.99, oldPrice: 629.99, rating: 4.7,
+            reviews: 276, stock: 'in-stock', ram: 'n/a', storage: 'n/a', category: 'cpu',
+            image: 'https://placehold.co/500x500/0066cc/white?text=Intel+i9', thumbs: [
+                'https://placehold.co/100x100/0066cc/white?text=i9-1'
+            ], specs: { 'Cores': '24 (8P+16E)', 'Threads': '32', 'Base Clock': '3.2 GHz', 'Boost Clock': '6.0 GHz',
+                'L3 Cache': '36 MB', 'TDP': '125W' } },
+        { id: 7, brand: 'G.Skill', name: 'Trident Z5 Neo 64GB DDR5', price: 229.99, oldPrice: 269.99, rating: 4.8,
+            reviews: 134, stock: 'low-stock', ram: '64gb', storage: 'n/a', category: 'ram',
+            image: 'https://placehold.co/500x500/cc0066/white?text=G.Skill+64GB', thumbs: [
+                'https://placehold.co/100x100/cc0066/white?text=GS1'
+            ], specs: { 'Capacity': '64 GB (2×32 GB)', 'Speed': 'DDR5-6400', 'CAS Latency': '32', 'RGB': 'Yes',
+                'Voltage': '1.4V' } },
+        { id: 8, brand: 'NVIDIA', name: 'GeForce RTX 4070 Super', price: 599.99, oldPrice: 649.99, rating: 4.5,
+            reviews: 187, stock: 'out-of-stock', ram: '12gb', storage: 'n/a', category: 'gpu',
+            image: 'https://placehold.co/500x500/1a1a2e/white?text=RTX+4070', thumbs: [
+                'https://placehold.co/100x100/1a1a2e/white?text=4070'
+            ], specs: { 'GPU Chip': 'AD104', 'CUDA Cores': '7,168', 'Memory': '12 GB GDDR6X',
+            'Memory Bus': '192-bit', 'Boost Clock': '2.48 GHz', 'TDP': '220W' } },
+        { id: 9, brand: 'Samsung', name: '870 EVO 4TB SATA SSD', price: 279.99, oldPrice: 329.99, rating: 4.6,
+            reviews: 310, stock: 'in-stock', ram: 'n/a', storage: '4tb', category: 'storage',
+            image: 'https://placehold.co/500x500/0033cc/white?text=Samsung+870', thumbs: [
+                'https://placehold.co/100x100/0033cc/white?text=870EVO'
+            ], specs: { 'Capacity': '4 TB', 'Interface': 'SATA III', 'Read Speed': '560 MB/s',
+                'Write Speed': '530 MB/s', 'Form Factor': '2.5 inch' } },
+        { id: 10, brand: 'AMD', name: 'Radeon RX 7900 XTX', price: 929.99, oldPrice: 999.99, rating: 4.4, reviews: 156,
+            stock: 'in-stock', ram: '24gb', storage: 'n/a', category: 'gpu',
+            image: 'https://placehold.co/500x500/cc3300/white?text=RX+7900', thumbs: [
+                'https://placehold.co/100x100/cc3300/white?text=7900XTX'
+            ], specs: { 'GPU Chip': 'Navi 31', 'Stream Processors': '6,144', 'Memory': '24 GB GDDR6',
+                'Memory Bus': '384-bit', 'Boost Clock': '2.5 GHz', 'TDP': '355W' } },
+        { id: 11, brand: 'Corsair', name: 'MP600 PRO LPX 1TB NVMe', price: 89.99, oldPrice: 109.99, rating: 4.5,
+            reviews: 203, stock: 'in-stock', ram: 'n/a', storage: '1tb', category: 'storage',
+            image: 'https://placehold.co/500x500/ff6600/white?text=Corsair+1TB', thumbs: [
+                'https://placehold.co/100x100/ff6600/white?text=MP600'
+            ], specs: { 'Capacity': '1 TB', 'Interface': 'PCIe 4.0 x4', 'Read Speed': '7,100 MB/s',
+                'Write Speed': '5,800 MB/s', 'Form Factor': 'M.2 2280' } },
+        { id: 12, brand: 'Intel', name: 'Arc A770 16GB Graphics Card', price: 329.99, oldPrice: 379.99, rating: 4.2,
+            reviews: 87, stock: 'low-stock', ram: '16gb', storage: 'n/a', category: 'gpu',
+            image: 'https://placehold.co/500x500/0066cc/white?text=Arc+A770', thumbs: [
+                'https://placehold.co/100x100/0066cc/white?text=Arc1'
+            ], specs: { 'GPU Chip': 'ACM-G10', 'Xe Cores': '32', 'Memory': '16 GB GDDR6', 'Memory Bus': '256-bit',
+                'Boost Clock': '2.1 GHz', 'TDP': '225W' } },
+    ];
+
+    let currentSort = 'popularity';
+    let currentView = 'grid';
+    let activeFilters = { brands: [], priceMin: null, priceMax: null, rams: [], storages: [], stock: [] };
+
+    // ──────────────────────────────────────
+    // Render Product Cards
+    // ──────────────────────────────────────
+    function getFilteredProducts() {
+        let filtered = [...products];
+        if (activeFilters.brands.length > 0) {
+            filtered = filtered.filter(p => activeFilters.brands.includes(p.brand.toLowerCase()));
+        }
+        if (activeFilters.priceMin !== null) {
+            filtered = filtered.filter(p => p.price >= activeFilters.priceMin);
+        }
+        if (activeFilters.priceMax !== null) {
+            filtered = filtered.filter(p => p.price <= activeFilters.priceMax);
+        }
+        if (activeFilters.rams.length > 0) {
+            filtered = filtered.filter(p => activeFilters.rams.includes(p.ram.toLowerCase()));
+        }
+        if (activeFilters.storages.length > 0) {
+            filtered = filtered.filter(p => activeFilters.storages.includes(p.storage.toLowerCase()));
+        }
+        if (activeFilters.stock.length > 0) {
+            filtered = filtered.filter(p => activeFilters.stock.includes(p.stock));
+        }
+        // Sort
+        switch (currentSort) {
+            case 'price-low':
+                filtered.sort((a, b) => a.price - b.price);
+                break;
+            case 'price-high':
+                filtered.sort((a, b) => b.price - a.price);
+                break;
+            case 'newest':
+                filtered.sort((a, b) => b.id - a.id);
+                break;
+            case 'popularity':
+            default:
+                filtered.sort((a, b) => b.reviews - a.reviews);
+                break;
+        }
+        return filtered;
+    }
+
+    function renderProducts() {
+        const grid = document.getElementById('productGrid');
+        const filtered = getFilteredProducts();
+        grid.innerHTML = filtered.map(p => {
+            const stockClass = p.stock === 'in-stock' ? 'badge-instock' : p.stock === 'low-stock' ?
+                'badge-lowstock' : 'badge-outstock';
+            const stockLabel = p.stock === 'in-stock' ? 'In Stock' : p.stock === 'low-stock' ? 'Low Stock' :
+                'Out of Stock';
+            const discount = p.oldPrice ? Math.round((1 - p.price / p.oldPrice) * 100) : 0;
+            const starsHtml = generateStars(p.rating);
+            const cartDisabled = p.stock === 'out-of-stock' ? 'out-of-stock' : '';
+            return `
+            <div class="product-card" onclick="openPDP(${p.id})">
+              <div class="img-wrapper">
+                <span class="badge-stock ${stockClass}">${stockLabel}</span>
+                <button class="wishlist-btn" onclick="event.stopPropagation();toggleWishlist(this)" aria-label="Add to wishlist">♡</button>
+                <img src="${p.image}" alt="${p.name}" loading="lazy">
+              </div>
+              <div class="card-body">
+                <span class="card-brand">${p.brand}</span>
+                <h3 class="card-title">${p.name}</h3>
+                <div class="card-specs-mini">${p.category.toUpperCase()}${p.ram !== 'n/a' ? ' · ' + p.ram.toUpperCase() : ''}${p.storage !== 'n/a' ? ' · ' + p.storage.toUpperCase() : ''}</div>
+                <div class="card-rating"><span class="stars">${starsHtml}</span><span class="rating-count">(${p.reviews})</span></div>
+                <div class="card-price-row">
+                  <span class="card-price">$${p.price.toFixed(2)}</span>
+                  ${p.oldPrice ? `<span class="card-price-old">$${p.oldPrice.toFixed(2)}</span><span class="card-discount">-${discount}%</span>` : ''}
+                </div>
+                <button class="add-cart-btn-sm ${cartDisabled}" onclick="event.stopPropagation();quickAddToCart(${p.id})" ${p.stock === 'out-of-stock' ? 'disabled' : ''}>${p.stock === 'out-of-stock' ? 'Sold Out' : 'Add to Cart'}</button>
+              </div>
+            </div>`;
+        }).join('');
+
+        // Update result count
+        const countEl = document.querySelector('.result-count');
+        if (countEl) countEl.innerHTML = `Showing <strong>${filtered.length}</strong> of <strong>${products.length}</strong> products`;
+    }
+
+    function generateStars(rating) {
+        const full = Math.floor(rating);
+        const half = rating - full >= 0.5 ? 1 : 0;
+        const empty = 5 - full - half;
+        return '★'.repeat(full) + (half ? '½' : '') + '☆'.repeat(empty);
+    }
+
+    // ──────────────────────────────────────
+    // Filtering
+    // ──────────────────────────────────────
+    function applyFilters() {
+        const brandCheckboxes = document.querySelectorAll('#filterBrand input[type="checkbox"]:checked');
+        const ramCheckboxes = document.querySelectorAll('#filterRAM input[type="checkbox"]:checked');
+        const storageCheckboxes = document.querySelectorAll('#filterStorage input[type="checkbox"]:checked');
+        const stockCheckboxes = document.querySelectorAll('#filterStock input[type="checkbox"]:checked');
+
+        activeFilters.brands = Array.from(brandCheckboxes).map(cb => cb.value);
+        activeFilters.rams = Array.from(ramCheckboxes).map(cb => cb.value);
+        activeFilters.storages = Array.from(storageCheckboxes).map(cb => cb.value);
+        activeFilters.stock = Array.from(stockCheckboxes).map(cb => cb.value);
+        renderProducts();
+    }
+
+    function applyPriceRange() {
+        const minVal = document.getElementById('priceMin').value;
+        const maxVal = document.getElementById('priceMax').value;
+        activeFilters.priceMin = minVal ? parseFloat(minVal) : null;
+        activeFilters.priceMax = maxVal ? parseFloat(maxVal) : null;
+        renderProducts();
+    }
+
+    function clearAllFilters() {
+        document.querySelectorAll('.filters-sidebar input[type="checkbox"]').forEach(cb => cb.checked = false);
+        document.getElementById('priceMin').value = '';
+        document.getElementById('priceMax').value = '';
+        activeFilters = { brands: [], priceMin: null, priceMax: null, rams: [], storages: [], stock: [] };
+        renderProducts();
+    }
+
+    function toggleFilterSection(headerEl) {
+        const section = headerEl.parentElement;
+        section.classList.toggle('collapsed');
+    }
+
+    // ──────────────────────────────────────
+    // Sorting
+    // ──────────────────────────────────────
+    function handleSort() {
+        currentSort = document.getElementById('sortSelect').value;
+        renderProducts();
+    }
+
+    // ──────────────────────────────────────
+    // View Toggle
+    // ──────────────────────────────────────
+    function setView(view, btn) {
+        currentView = view;
+        document.querySelectorAll('.view-toggle button').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const grid = document.getElementById('productGrid');
+        if (view === 'list') {
+            grid.classList.add('list-view');
+        } else {
+            grid.classList.remove('list-view');
+        }
+    }
+
+    // ──────────────────────────────────────
+    // Mobile Filters
+    // ──────────────────────────────────────
+    function toggleMobileFilters() {
+        const sidebar = document.getElementById('filtersSidebar');
+        const overlay = document.getElementById('filterOverlay');
+        const isOpen = sidebar.classList.contains('mobile-open');
+        if (isOpen) {
+            sidebar.classList.remove('mobile-open');
+            overlay.classList.remove('active');
+        } else {
+            sidebar.classList.add('mobile-open');
+            overlay.classList.add('active');
+        }
+    }
+
+    function closeMobileFilters() {
+        document.getElementById('filtersSidebar').classList.remove('mobile-open');
+        document.getElementById('filterOverlay').classList.remove('active');
+    }
+
+    // ──────────────────────────────────────
+    // PDP Modal
+    // ──────────────────────────────────────
+    function openPDP(productId) {
+        const p = products.find(prod => prod.id === productId);
+        if (!p) return;
+        document.getElementById('pdpMainImg').src = p.image;
+        document.getElementById('pdpBrand').textContent = p.brand;
+        document.getElementById('pdpTitle').textContent = p.name;
+        document.getElementById('pdpPrice').textContent = '$' + p.price.toFixed(2);
+        const oldPriceEl = document.getElementById('pdpPriceOld');
+        const discountEl = document.getElementById('pdpDiscount');
+        if (p.oldPrice) {
+            oldPriceEl.textContent = '$' + p.oldPrice.toFixed(2);
+            oldPriceEl.style.display = 'inline';
+            discountEl.textContent = 'Save ' + Math.round((1 - p.price / p.oldPrice) * 100) + '%';
+            discountEl.style.display = 'inline';
+        } else {
+            oldPriceEl.style.display = 'none';
+            discountEl.style.display = 'none';
+        }
+        // Rating
+        document.getElementById('pdpRating').innerHTML =
+            `<span class="stars">${generateStars(p.rating)}</span> <span style="font-size:0.85rem;color:#555;">${p.rating} · ${p.reviews} reviews</span>`;
+        // Stock
+        const stockEl = document.getElementById('pdpStock');
+        if (p.stock === 'in-stock') {
+            stockEl.className = 'pdp-stock in-stock';
+            stockEl.innerHTML = '<span class="pdp-stock-dot"></span> In Stock – Ready to Ship';
+        } else if (p.stock === 'low-stock') {
+            stockEl.className = 'pdp-stock low-stock';
+            stockEl.innerHTML = '<span class="pdp-stock-dot"></span> Low Stock – Order Soon';
+        } else {
+            stockEl.className = 'pdp-stock out-of-stock';
+            stockEl.innerHTML = '<span class="pdp-stock-dot"></span> Out of Stock';
+        }
+        // Specs table
+        const specsTable = document.getElementById('pdpSpecsTable');
+        specsTable.innerHTML = Object.entries(p.specs).map(([key, val]) =>
+            `<tr><td class="spec-label">${key}</td><td>${val}</td></tr>`).join('');
+        // Thumbnails
+        const thumbsContainer = document.getElementById('pdpThumbs');
+        thumbsContainer.innerHTML = p.thumbs.map((t, i) =>
+            `<img class="pdp-thumb ${i===0?'active':''}" src="${t}" alt="Thumb ${i+1}" onclick="document.getElementById('pdpMainImg').src='${t}';document.querySelectorAll('.pdp-thumb').forEach(th=>th.classList.remove('active'));this.classList.add('active');">`
+        ).join('');
+        // Add to cart button
+        const addBtn = document.getElementById('pdpAddCartBtn');
+        if (p.stock === 'out-of-stock') {
+            addBtn.disabled = true;
+            addBtn.textContent = 'Sold Out';
+        } else {
+            addBtn.disabled = false;
+            addBtn.textContent = 'Add to Cart';
+        }
+        document.getElementById('pdpQty').value = 1;
+        document.getElementById('pdpOverlay').classList.add('active');
+        document.body.style.overflow = 'hidden';
+        // Store current product ID
+        document.getElementById('pdpOverlay').dataset.productId = productId;
+    }
+
+    function closePDP() {
+        document.getElementById('pdpOverlay').classList.remove('active');
+        document.body.style.overflow = '';
+    }
+
+    document.getElementById('pdpOverlay').addEventListener('click', function(e) {
+        if (e.target === this) closePDP();
+    });
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') closePDP();
+    });
+
+    // ──────────────────────────────────────
+    // Add to Cart
+    // ──────────────────────────────────────
+    function addToCartFromPDP() {
+        const productId = parseInt(document.getElementById('pdpOverlay').dataset.productId);
+        const qty = parseInt(document.getElementById('pdpQty').value) || 1;
+        const p = products.find(prod => prod.id === productId);
+        if (!p || p.stock === 'out-of-stock') return;
+        showToast(`✅ Added ${qty}× "${p.name}" to cart!`);
+        closePDP();
+    }
+
+    function quickAddToCart(productId) {
+        const p = products.find(prod => prod.id === productId);
+        if (!p || p.stock === 'out-of-stock') return;
+        showToast(`✅ Added "${p.name}" to cart!`);
+    }
+
+    function toggleWishlist(btn) {
+        btn.classList.toggle('liked');
+        if (btn.classList.contains('liked')) {
+            btn.textContent = '♥';
+            showToast('❤️ Added to wishlist!');
+        } else {
+            btn.textContent = '♡';
+        }
+    }
+
+    // ──────────────────────────────────────
+    // Toast
+    // ──────────────────────────────────────
+    function showToast(message) {
+        const toast = document.getElementById('toast');
+        toast.textContent = message;
+        toast.classList.add('show');
+        clearTimeout(toast._timeout);
+        toast._timeout = setTimeout(() => toast.classList.remove('show'), 2400);
+    }
+
+    // ──────────────────────────────────────
+    // Pagination (demo interactivity)
+    // ──────────────────────────────────────
+    document.getElementById('pagination').addEventListener('click', function(e) {
+        if (e.target.tagName === 'BUTTON' && !e.target.disabled && e.target.textContent.trim() !== '…') {
+            document.querySelectorAll('.pagination .active-page').forEach(el => el.classList.remove(
+                'active-page'));
+            if (e.target.textContent.trim().match(/^\d+$/)) {
+                e.target.classList.add('active-page');
+                window.scrollTo({ top: 300, behavior: 'smooth' });
+            }
+        }
+    });
+
+    // ──────────────────────────────────────
+    // Initial Render
+    // ──────────────────────────────────────
+    renderProducts();
+</script>
+
+{% endblock %}

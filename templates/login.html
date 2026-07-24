@@ -1,0 +1,601 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<head>
+    <title>{% block title %}Login{% endblock %}</title>
+
+
+    <style>
+        /* CSS Variables for seamless light/dark theming */
+        :root {
+            --login-bg: #f8fafc;
+            --login-card-bg: #ffffff;
+            --login-text: #1e293b;
+            --login-text-secondary: #64748b;
+            --login-border: #e2e8f0;
+            --login-input-bg: #ffffff;
+            --login-input-focus: #3b82f6;
+            --login-btn-bg: #3b82f6;
+            --login-btn-hover: #2563eb;
+            --login-btn-text: #ffffff;
+            --login-error-bg: #fef2f2;
+            --login-error-border: #fecaca;
+            --login-error-text: #dc2626;
+            --login-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            --login-shadow-lg: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+        }
+
+        /* Dark mode overrides - automatically syncs with your base.html theme toggle */
+        [data-theme="dark"], .dark, html.dark {
+            --login-bg: #0f172a;
+            --login-card-bg: #1e293b;
+            --login-text: #f1f5f9;
+            --login-text-secondary: #94a3b8;
+            --login-border: #334155;
+            --login-input-bg: #0f172a;
+            --login-input-focus: #60a5fa;
+            --login-btn-bg: #3b82f6;
+            --login-btn-hover: #60a5fa;
+            --login-btn-text: #ffffff;
+            --login-error-bg: rgba(220, 38, 38, 0.1);
+            --login-error-border: rgba(220, 38, 38, 0.2);
+            --login-error-text: #f87171;
+            --login-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.3), 0 2px 4px -2px rgb(0 0 0 / 0.3);
+            --login-shadow-lg: 0 20px 25px -5px rgb(0 0 0 / 0.5), 0 8px 10px -6px rgb(0 0 0 / 0.5);
+        }
+
+        .login-page-wrapper {
+            min-height: 80vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem 1rem;
+            background-color: var(--login-bg);
+            transition: background-color 0.3s ease;
+        }
+
+        .login-card {
+            width: 100%;
+            max-width: 420px;
+            background-color: var(--login-card-bg);
+            border: 1px solid var(--login-border);
+            border-radius: 16px;
+            padding: 2.5rem;
+            box-shadow: var(--login-shadow-lg);
+            transition: all 0.3s ease;
+            animation: loginSlideUp 0.5s ease-out;
+        }
+
+        @keyframes loginSlideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .login-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .login-header h1 {
+            font-size: 1.875rem;
+            font-weight: 700;
+            color: var(--login-text);
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.025em;
+        }
+
+        .login-header p {
+            color: var(--login-text-secondary);
+            font-size: 0.95rem;
+        }
+
+        .login-form-group {
+            margin-bottom: 1.25rem;
+            position: relative;
+        }
+
+        .login-form-group label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--login-text);
+            margin-bottom: 0.5rem;
+        }
+
+        .login-input-wrapper {
+            position: relative;
+        }
+
+        .login-form-group input {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            font-size: 1rem;
+            color: var(--login-text);
+            background-color: var(--login-input-bg);
+            border: 2px solid var(--login-border);
+            border-radius: 10px;
+            outline: none;
+            transition: all 0.2s ease;
+            box-sizing: border-box;
+        }
+
+        .login-form-group input:focus {
+            border-color: var(--login-input-focus);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .login-form-group input.error {
+            border-color: var(--login-error-text);
+        }
+
+        .login-error-text {
+            color: var(--login-error-text);
+            font-size: 0.8rem;
+            margin-top: 0.35rem;
+            display: none;
+        }
+
+        .login-error-text.visible {
+            display: block;
+            animation: shake 0.4s ease-in-out;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 0.875rem;
+            margin-top: 0.5rem;
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--login-btn-text);
+            background-color: var(--login-btn-bg);
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .login-btn:hover:not(:disabled) {
+            background-color: var(--login-btn-hover);
+            transform: translateY(-1px);
+            box-shadow: 0 10px 20px -5px rgba(59, 130, 246, 0.3);
+        }
+
+        .login-btn:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        .login-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .login-btn.loading {
+            color: transparent;
+        }
+
+        .login-btn.loading::after {
+            content: "";
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            top: 50%;
+            left: 50%;
+            margin-left: -10px;
+            margin-top: -10px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: loginSpin 0.8s linear infinite;
+        }
+
+        @keyframes loginSpin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Modern Toast Notification */
+        .login-toast-container {
+            position: fixed;
+            top: 2rem;
+            right: 2rem;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            pointer-events: none;
+        }
+
+        .login-toast {
+            background-color: var(--login-card-bg);
+            border: 1px solid var(--login-border);
+            border-left: 4px solid var(--login-error-text);
+            border-radius: 10px;
+            padding: 1rem 1.25rem;
+            box-shadow: var(--login-shadow-lg);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            min-width: 320px;
+            max-width: 420px;
+            animation: toastSlideIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            pointer-events: all;
+        }
+
+        .login-toast.hiding {
+            animation: toastSlideOut 0.3s ease-in forwards;
+        }
+
+        @keyframes toastSlideIn {
+            from {
+                opacity: 0;
+                transform: translateX(100%);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes toastSlideOut {
+            from {
+                opacity: 1;
+                transform: translateX(0);
+            }
+            to {
+                opacity: 0;
+                transform: translateX(100%);
+            }
+        }
+
+        .login-toast-icon {
+            color: var(--login-error-text);
+            flex-shrink: 0;
+        }
+
+        .login-toast-content {
+            flex: 1;
+        }
+
+        .login-toast-title {
+            font-weight: 600;
+            color: var(--login-text);
+            font-size: 0.9rem;
+            margin-bottom: 0.15rem;
+        }
+
+        .login-toast-message {
+            color: var(--login-text-secondary);
+            font-size: 0.85rem;
+            line-height: 1.4;
+        }
+
+        .login-toast-close {
+            background: none;
+            border: none;
+            color: var(--login-text-secondary);
+            cursor: pointer;
+            padding: 0.25rem;
+            font-size: 1.1rem;
+            line-height: 1;
+            transition: color 0.2s;
+        }
+
+        .login-toast-close:hover {
+            color: var(--login-text);
+        }
+
+        /* Responsive */
+        @media (max-width: 480px) {
+            .login-card {
+                padding: 1.5rem;
+                border-radius: 12px;
+            }
+
+            .login-header h1 {
+                font-size: 1.5rem;
+            }
+
+            .login-toast-container {
+                right: 1rem;
+                left: 1rem;
+                top: 1rem;
+            }
+
+            .login-toast {
+                min-width: unset;
+                width: 100%;
+            }
+        }
+
+        /* Accessibility */
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                animation-duration: 0.01ms !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+
+
+</head>
+
+<body>
+    <div class="login-page-wrapper">
+        <div class="login-card">
+            <div class="login-header">
+                <h1>Welcome Back</h1>
+                <p>Enter your credentials to access your account</p>
+            </div>
+
+            <form id="loginForm" novalidate>
+                <div class="login-form-group">
+                    <label for="email">Email Address</label>
+                    <div class="login-input-wrapper">
+                        <input 
+                            type="email" 
+                            id="email" 
+                            name="email" 
+                            placeholder="you@example.com" 
+                            autocomplete="email"
+                            required
+                        >
+                    </div>
+                    <span class="login-error-text" id="emailError">Please enter a valid email address</span>
+                </div>
+
+                <div class="login-form-group">
+                    <label for="password">Password</label>
+                    <div class="login-input-wrapper">
+                        <input 
+                            type="password" 
+                            id="password" 
+                            name="password" 
+                            placeholder="Enter your password" 
+                            autocomplete="current-password"
+                            required
+                        >
+                    </div>
+                    <span class="login-error-text" id="passwordError">Password must be at least 4 characters</span>
+                </div>
+
+                <button type="submit" class="login-btn" id="submitBtn">
+                    Sign In
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="login-toast-container" id="toastContainer"></div>
+
+    <script>
+        (function() {
+            'use strict';
+
+            const form = document.getElementById('loginForm');
+            const emailInput = document.getElementById('email');
+            const passwordInput = document.getElementById('password');
+            const submitBtn = document.getElementById('submitBtn');
+            const emailError = document.getElementById('emailError');
+            const passwordError = document.getElementById('passwordError');
+            const toastContainer = document.getElementById('toastContainer');
+
+            // Email validation regex (RFC 5322 compliant subset)
+            const emailRegex = /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$/;
+
+            // Toast notification system
+            function showToast(message, title = 'Error') {
+                const toast = document.createElement('div');
+                toast.className = 'login-toast';
+                toast.innerHTML = `
+                    <svg class="login-toast-icon" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="10" cy="10" r="9"/>
+                        <line x1="10" y1="6" x2="10" y2="10"/>
+                        <line x1="10" y1="14" x2="10.01" y2="14"/>
+                    </svg>
+                    <div class="login-toast-content">
+                        <div class="login-toast-title">${escapeHtml(title)}</div>
+                        <div class="login-toast-message">${escapeHtml(message)}</div>
+                    </div>
+                    <button class="login-toast-close" onclick="this.parentElement.remove()">×</button>
+                `;
+                
+                toastContainer.appendChild(toast);
+
+                // Auto dismiss after 5 seconds
+                setTimeout(() => {
+                    if (toast.parentElement) {
+                        toast.classList.add('hiding');
+                        setTimeout(() => toast.remove(), 300);
+                    }
+                }, 5000);
+            }
+
+            function escapeHtml(text) {
+                const div = document.createElement('div');
+                div.textContent = text;
+                return div.innerHTML;
+            }
+
+            // Validation functions
+            function validateEmail() {
+                const value = emailInput.value.trim();
+                const isValid = emailRegex.test(value);
+                
+                if (!isValid && value.length > 0) {
+                    emailInput.classList.add('error');
+                    emailError.classList.add('visible');
+                    return false;
+                } else {
+                    emailInput.classList.remove('error');
+                    emailError.classList.remove('visible');
+                    return value.length > 0;
+                }
+            }
+
+            function validatePassword() {
+                const value = passwordInput.value;
+                const isValid = value.length >= 4;
+                
+                if (!isValid && value.length > 0) {
+                    passwordInput.classList.add('error');
+                    passwordError.classList.add('visible');
+                    return false;
+                } else {
+                    passwordInput.classList.remove('error');
+                    passwordError.classList.remove('visible');
+                    return value.length > 0;
+                }
+            }
+
+            // Real-time validation
+            emailInput.addEventListener('blur', validateEmail);
+            emailInput.addEventListener('input', () => {
+                if (emailInput.classList.contains('error')) validateEmail();
+            });
+
+            passwordInput.addEventListener('blur', validatePassword);
+            passwordInput.addEventListener('input', () => {
+                if (passwordInput.classList.contains('error')) validatePassword();
+            });
+
+            // Form submission
+            form.addEventListener('submit', async function(e) {
+                e.preventDefault();
+
+                const isEmailValid = validateEmail();
+                const isPasswordValid = validatePassword();
+
+                if (!isEmailValid || !isPasswordValid) {
+                    if (!emailInput.value.trim()) {
+                        emailInput.classList.add('error');
+                        emailError.classList.add('visible');
+                    }
+                    if (!passwordInput.value) {
+                        passwordInput.classList.add('error');
+                        passwordError.classList.add('visible');
+                    }
+                    return;
+                }
+
+                const email = emailInput.value.trim();
+                const password = passwordInput.value;
+
+                // Set loading state
+                submitBtn.disabled = true;
+                submitBtn.classList.add('loading');
+                submitBtn.textContent = 'Signing in...';
+
+                try {
+                    const response = await fetch('/api/auth/jwt/create/', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Accept': 'application/json',
+                            'X-Requested-With': 'XMLHttpRequest'
+                        },
+                        body: JSON.stringify({ email, password })
+                    });
+
+                    const data = await response.json();
+
+                    if (response.ok && data.access && data.refresh) {
+                        // Professional token storage
+                        const tokenData = {
+                            access: data.access,
+                            refresh: data.refresh,
+                            expiresAt: Date.now() + (5 * 60 * 1000) // 5 min buffer for typical access token
+                        };
+                        
+                        // Store in localStorage for persistence
+                        localStorage.setItem('auth_tokens', JSON.stringify(tokenData));
+                        
+                        // Also store in memory for immediate use
+                        window.__authTokens = tokenData;
+
+                        // Optional: Set up refresh token rotation handling
+                        setupTokenRefresh(data.refresh);
+
+                        // Redirect to home
+                        window.location.href = '/';
+                        
+                    } else {
+                        // Handle specific error messages from server
+                        const errorMsg = data.detail || data.message || 
+                                       (data.email && data.email[0]) || 
+                                       (data.password && data.password[0]) || 
+                                       'Invalid credentials. Please try again.';
+                        showToast(errorMsg, 'Authentication Failed');
+                    }
+
+                } catch (error) {
+                    showToast('Network error. Please check your connection and try again.', 'Connection Error');
+                } finally {
+                    submitBtn.disabled = false;
+                    submitBtn.classList.remove('loading');
+                    submitBtn.textContent = 'Sign In';
+                }
+            });
+
+            // Token refresh mechanism (runs in background)
+            function setupTokenRefresh(refreshToken) {
+                // Refresh 1 minute before expiry (adjust based on your token lifetime)
+                const refreshTime = 4 * 60 * 1000; // 4 minutes for 5-min tokens
+                
+                setTimeout(async () => {
+                    try {
+                        const response = await fetch('/api/auth/jwt/refresh/', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                            },
+                            body: JSON.stringify({ refresh: refreshToken })
+                        });
+                        
+                        if (response.ok) {
+                            const data = await response.json();
+                            const tokenData = {
+                                access: data.access,
+                                refresh: refreshToken,
+                                expiresAt: Date.now() + (5 * 60 * 1000)
+                            };
+                            localStorage.setItem('auth_tokens', JSON.stringify(tokenData));
+                        }
+                    } catch (e) {
+                        console.warn('Token refresh failed:', e);
+                    }
+                }, refreshTime);
+            }
+
+            // Check if already logged in (optional redirect)
+            const existingTokens = localStorage.getItem('auth_tokens');
+            if (existingTokens) {
+                try {
+                    const tokens = JSON.parse(existingTokens);
+                    if (tokens.expiresAt > Date.now()) {
+                        // Already have valid token, could redirect here if desired
+                        // window.location.href = '/';
+                    }
+                } catch (e) {
+                    localStorage.removeItem('auth_tokens');
+                }
+            }
+        })();
+    </script>
+</body>
+
+{% endblock %}

@@ -1,0 +1,367 @@
+{% extends 'base.html' %}
+
+{% block title %}User Profile{% endblock %}
+
+{% block content %}
+<!-- CDN for quick modern styling -->
+<script src="https://cdn.tailwindcss.com"></script>
+
+<div class="min-h-screen bg-slate-950 text-slate-100 font-sans p-6 flex items-center justify-center relative">
+  <div class="w-full max-w-3xl">
+    
+    <!-- Header -->
+    <div class="mb-8">
+      <h1 class="text-2xl font-bold text-white">Profile Settings</h1>
+      <p class="text-sm text-slate-400 mt-1">Manage your personal information and preferences.</p>
+    </div>
+
+    <!-- Notification Area -->
+    <div id="notification-area" class="mb-6 hidden"></div>
+
+    <!-- User Profile Container -->
+    <div id="user-profile-container" class="w-full">
+      <!-- Skeleton Loading State -->
+      <div id="user-loading" class="animate-pulse bg-slate-900 border border-slate-800 h-64 rounded-2xl flex items-center justify-center text-xs text-slate-500">
+        Loading user profile...
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Delete Account Modal (Hidden by Default) -->
+  <div id="delete-modal" class="fixed inset-0 bg-black/80 z-50 hidden flex-col items-center justify-center p-4 backdrop-blur-sm">
+    <form onsubmit="confirmDelete(event)" class="bg-slate-900 border border-red-500/30 rounded-2xl p-6 shadow-2xl max-w-md w-full">
+      <h2 class="text-lg font-bold text-red-500 mb-2">Delete Account</h2>
+      <p class="text-sm text-slate-400 mb-6">This action cannot be undone. Please enter your password to confirm deletion.</p>
+      
+      <div class="space-y-2 mb-6">
+        <label class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Current Password</label>
+        <input type="password" id="delete-password" required
+          class="w-full bg-slate-950 border border-slate-800 rounded-lg px-4 py-2.5 text-sm text-white focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500 transition" />
+      </div>
+
+      <div class="flex justify-end gap-3">
+        <button type="button" onclick="closeDeleteModal()" 
+          class="px-4 py-2 rounded-lg text-sm font-semibold text-slate-300 hover:bg-slate-800 transition">
+          Cancel
+        </button>
+        <button type="submit" id="confirm-delete-btn"
+          class="px-4 py-2 rounded-lg text-sm font-semibold bg-red-600 hover:bg-red-500 text-white transition">
+          Confirm Deletion
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const container = document.getElementById('user-profile-container');
+    const notificationArea = document.getElementById('notification-area');
+    let originalUserData = {};
+
+    const PREFIX_CACHE_KEY = 'auth_header_prefix';
+
+    // 1. Retrieve stored tokens
+    function getStoredTokens() {
+      const raw = localStorage.getItem('auth_tokens');
+      if (raw) {
+        try { return JSON.parse(raw); } catch (e) {}
+      }
+      const legacyAccess = localStorage.getItem('access_token');
+      return legacyAccess ? { access: legacyAccess } : null;
+    }
+
+    // 2. Token Refresh Logic
+    async function refreshAccessToken(refreshToken) {
+      try {
+        const res = await fetch('/api/auth/jwt/refresh/', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ refresh: refreshToken })
+        });
+        if (res.ok) {
+          const data = await res.json();
+          const tokens = getStoredTokens() || {};
+          tokens.access = data.access;
+          localStorage.setItem('auth_tokens', JSON.stringify(tokens));
+          return data.access;
+        }
+      } catch (e) { console.warn('Token refresh failed:', e); }
+      return null;
+    }
+
+    // 3. Universal Authenticated Fetch Helper
+    async function fetchWithAuth(url, options = {}) {
+      let tokens = getStoredTokens();
+      if (!tokens || !tokens.access) return { ok: false, status: 401, json: async () => ({ detail: 'Not authenticated.' }) };
+
+      const makeReq = (token, prefix) => {
+        return fetch(url, {
+          ...options,
+          headers: {
+            'Authorization': `${prefix} ${token}`,
+            'Content-Type': 'application/json',
+            ...(options.headers || {})
+          }
+        });
+      };
+
+      const cachedPrefix = localStorage.getItem(PREFIX_CACHE_KEY);
+      const firstPrefix = cachedPrefix === 'JWT' ? 'JWT' : 'Bearer';
+      const secondPrefix = firstPrefix === 'Bearer' ? 'JWT' : 'Bearer';
+
+      let response = await makeReq(tokens.access, firstPrefix);
+      let workingPrefix = firstPrefix;
+
+      if (response.status === 401) {
+        response = await makeReq(tokens.access, secondPrefix);
+        workingPrefix = secondPrefix;
+      }
+
+      if (response.status === 401 && tokens.refresh) {
+        const newAccess = await refreshAccessToken(tokens.refresh);
+        if (newAccess) {
+          response = await makeReq(newAccess, firstPrefix);
+          workingPrefix = firstPrefix;
+          if (response.status === 401) {
+            response = await makeReq(newAccess, secondPrefix);
+            workingPrefix = secondPrefix;
+          }
+        }
+      }
+
+      if (response.ok) {
+        localStorage.setItem(PREFIX_CACHE_KEY, workingPrefix);
+      }
+
+      return response;
+    }
+
+    // 4. Fetch and Render Initial Data
+    async function loadUserData() {
+      const response = await fetchWithAuth('/api/auth/users/me/', { method: 'GET' });
+      
+      if (response.ok) {
+        const user = await response.json();
+        originalUserData = { ...user };
+        renderUserForm(user);
+      } else {
+        const errorData = await response.json().catch(() => ({ detail: 'Unauthorized request.' }));
+        renderError(`Error ${response.status}`, errorData.detail || 'Could not load profile.');
+      }
+    }
+
+    // Check if form values differ from original data
+    window.checkFormChanges = () => {
+      const form = document.getElementById('user-form');
+      const submitBtn = document.getElementById('save-btn');
+      if (!form || !submitBtn) return;
+
+      const formData = new FormData(form);
+      let hasChanges = false;
+
+      for (let [key, value] of formData.entries()) {
+        const originalValue = originalUserData[key] !== undefined && originalUserData[key] !== null ? String(originalUserData[key]) : '';
+        if (value !== originalValue) {
+          hasChanges = true;
+          break;
+        }
+      }
+
+      if (hasChanges) {
+        submitBtn.disabled = false;
+        submitBtn.className = "bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold py-2.5 px-6 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer";
+      } else {
+        submitBtn.disabled = true;
+        submitBtn.className = "bg-slate-800 text-slate-500 text-sm font-semibold py-2.5 px-6 rounded-lg cursor-not-allowed opacity-50";
+      }
+    };
+
+    // 5. Save Data Back to Server
+    async function saveUserData(event) {
+      event.preventDefault();
+      
+      const form = event.target;
+      const submitBtn = document.getElementById('save-btn');
+      const originalBtnText = submitBtn.innerText;
+      
+      const formData = new FormData(form);
+      const data = Object.fromEntries(formData.entries());
+
+      submitBtn.innerText = 'Saving...';
+      submitBtn.disabled = true;
+
+      const response = await fetchWithAuth('/api/auth/users/me/', {
+        method: 'PATCH',
+        body: JSON.stringify(data)
+      });
+
+      submitBtn.innerText = originalBtnText;
+
+      if (response.ok) {
+        const updatedUser = await response.json();
+        originalUserData = { ...updatedUser };
+        showNotification('Success!', 'Your profile has been updated.', 'success');
+        checkFormChanges(); // Re-lock button
+      } else {
+        const errorData = await response.json().catch(() => ({ detail: 'Failed to update.' }));
+        showNotification('Update Failed', JSON.stringify(errorData), 'error');
+        checkFormChanges(); // Re-evaluate state
+      }
+    }
+
+    // 6. Delete Account Logic
+    window.openDeleteModal = () => {
+      const modal = document.getElementById('delete-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    };
+
+    window.closeDeleteModal = () => {
+      const modal = document.getElementById('delete-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.getElementById('delete-password').value = '';
+    };
+
+    window.confirmDelete = async (event) => {
+      event.preventDefault();
+      
+      const password = document.getElementById('delete-password').value;
+      const btn = document.getElementById('confirm-delete-btn');
+      
+      btn.innerText = 'Deleting...';
+      btn.disabled = true;
+
+      const response = await fetchWithAuth('/api/auth/users/me/', {
+        method: 'DELETE',
+        body: JSON.stringify({ current_password: password }) 
+      });
+
+      btn.innerText = 'Confirm Deletion';
+      btn.disabled = false;
+      closeDeleteModal();
+
+      if (response.ok) {
+        localStorage.removeItem('auth_tokens');
+        localStorage.removeItem('access_token');
+        showNotification('Account Deleted', 'Your account has been permanently removed.', 'success');
+        container.innerHTML = `<div class="text-center text-slate-400 py-10">Your account no longer exists.</div>`;
+      } else {
+        let errorMsg = 'Failed to delete account.';
+        try {
+          const errorData = await response.json();
+          errorMsg = errorData.current_password ? errorData.current_password[0] : (errorData.detail || JSON.stringify(errorData));
+        } catch (e) {}
+        showNotification('Deletion Failed', errorMsg, 'error');
+      }
+    };
+
+    // 7. UI Renderers
+    function renderUserForm(user) {
+      window.saveUserData = saveUserData;
+
+      container.innerHTML = `
+        <form id="user-form" onsubmit="saveUserData(event)" oninput="checkFormChanges()" class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-2xl space-y-6">
+          
+          <div class="flex items-center gap-3 pb-4 border-b border-slate-800">
+            <span class="text-xs font-medium text-indigo-400 capitalize bg-indigo-500/10 border border-indigo-500/20 px-3 py-1.5 rounded-md">
+              Role: ${user.role || 'User'}
+            </span>
+            ${user.is_verified 
+              ? '<span class="text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-3 py-1.5 rounded-md flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>Verified Account</span>' 
+              : '<span class="text-xs font-medium bg-amber-500/10 text-amber-400 border border-amber-500/20 px-3 py-1.5 rounded-md flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>Unverified Account</span>'
+            }
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="space-y-1">
+              <label class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Username</label>
+              <input type="text" name="username" value="${user.username || ''}" required
+                class="w-full bg-slate-950 border border-slate-800 rounded-lg px-4 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition" />
+            </div>
+
+            <div class="space-y-1">
+              <label class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Email Address</label>
+              <input type="email" name="email" value="${user.email || ''}" required
+                class="w-full bg-slate-950 border border-slate-800 rounded-lg px-4 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition" />
+            </div>
+
+            <div class="space-y-1">
+              <label class="text-xs font-semibold text-slate-400 uppercase tracking-wider">First Name</label>
+              <input type="text" name="first_name" value="${user.first_name || ''}" 
+                class="w-full bg-slate-950 border border-slate-800 rounded-lg px-4 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition" />
+            </div>
+
+            <div class="space-y-1">
+              <label class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Last Name</label>
+              <input type="text" name="last_name" value="${user.last_name || ''}" 
+                class="w-full bg-slate-950 border border-slate-800 rounded-lg px-4 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition" />
+            </div>
+
+            <div class="space-y-1 md:col-span-2">
+              <label class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Phone Number</label>
+              <input type="tel" name="phone_number" value="${user.phone_number || ''}" 
+                class="w-full bg-slate-950 border border-slate-800 rounded-lg px-4 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition" />
+            </div>
+          </div>
+
+          <div class="pt-4 border-t border-slate-800 flex justify-end">
+            <button type="submit" id="save-btn" disabled
+              class="bg-slate-800 text-slate-500 text-sm font-semibold py-2.5 px-6 rounded-lg cursor-not-allowed opacity-50">
+              Save Changes
+            </button>
+          </div>
+          
+          <!-- Danger Zone -->
+          <div class="pt-6 mt-4 border-t border-red-500/20 flex items-center justify-between">
+            <div>
+              <h3 class="text-red-400 text-sm font-semibold">Danger Zone</h3>
+              <p class="text-xs text-slate-500 mt-1">Permanently remove your account and data.</p>
+            </div>
+            <button type="button" onclick="openDeleteModal()" 
+              class="text-xs font-semibold bg-red-500/10 hover:bg-red-500/20 text-red-500 border border-red-500/20 py-2.5 px-4 rounded-lg transition">
+               Delete Account
+            </button>
+          </div>
+
+        </form>
+      `;
+    }
+
+    function showNotification(title, message, type = 'error') {
+      const isSuccess = type === 'success';
+      const color = isSuccess ? 'emerald' : 'red';
+      
+      notificationArea.innerHTML = `
+        <div class="bg-${color}-500/10 border border-${color}-500/30 rounded-xl p-4 flex items-start gap-3">
+          <div class="mt-0.5 shrink-0 text-${color}-400">
+            ${isSuccess 
+              ? '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>'
+              : '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0 1 18 0z"/></svg>'
+            }
+          </div>
+          <div>
+            <p class="text-sm font-semibold text-${color}-300">${title}</p>
+            <p class="text-xs text-${color}-400/80 mt-0.5">${message}</p>
+          </div>
+        </div>
+      `;
+      notificationArea.classList.remove('hidden');
+      
+      if (isSuccess) {
+        setTimeout(() => notificationArea.classList.add('hidden'), 5000);
+      }
+    }
+
+    function renderError(title, detail) {
+      container.innerHTML = '';
+      showNotification(title, detail, 'error');
+    }
+
+    // Initialize
+    loadUserData();
+  });
+</script>
+{% endblock %}
