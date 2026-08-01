@@ -382,6 +382,7 @@
     <!-- Toast Container -->
     <div class="login-toast-container" id="toastContainer"></div>
 
+
     <script>
         (function() {
             'use strict';
@@ -521,17 +522,22 @@
                             expiresAt: Date.now() + (5 * 60 * 1000) // 5 min buffer for typical access token
                         };
                         
-                        // Store in localStorage for persistence
-                        localStorage.setItem('auth_tokens', JSON.stringify(tokenData));
-                        
-                        // Also store in memory for immediate use
-                        window.__authTokens = tokenData;
+                        try {
+                            localStorage.setItem('auth_tokens', JSON.stringify(tokenData));
+                            window.__authTokens = tokenData;
 
-                        // Optional: Set up refresh token rotation handling
-                        setupTokenRefresh(data.refresh);
+                            // Verify immediately
+                            const check = localStorage.getItem('auth_tokens');
+                            if (!check) {
+                                throw new Error('Token was not written to localStorage.');
+                            }
 
-                        // Redirect to home
-                        window.location.href = '/';
+                            setupTokenRefresh(data.refresh);
+                            window.location.href = '/';
+                        } catch (err) {
+                            console.error('Failed to save auth tokens:', err);
+                            showToast('Your browser blocked token storage. Check privacy settings or site data permissions.', 'Storage Error');
+                        }
                         
                     } else {
                         // Handle specific error messages from server
@@ -596,6 +602,8 @@
             }
         })();
     </script>
+
+
 </body>
 
 {% endblock %}

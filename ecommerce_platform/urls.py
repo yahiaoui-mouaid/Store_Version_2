@@ -3,9 +3,16 @@ from django.urls import path, include
 from django.conf import settings
 from django.conf.urls.static import static
 from rest_framework.routers import DefaultRouter
+from products.views import CategoryViewSet, ProductViewSet, BrandViewSet
+
 
 
 router = DefaultRouter()
+router.register(r'categories', CategoryViewSet, basename='category')
+router.register(r'products', ProductViewSet, basename='products')
+router.register(r'brands', BrandViewSet, basename='brands')
+
+
 
 
 urlpatterns = [
@@ -17,6 +24,10 @@ urlpatterns = [
 
     # Point the standard web pages to the new 'pages' app
     path('', include('pages.urls')),
+
+
+    # Point the standard web pages to the new 'orders' app
+    path("api/", include("orders.urls")),
 
     # Djoser authentication endpoints:
     path('api/auth/', include('djoser.urls')),

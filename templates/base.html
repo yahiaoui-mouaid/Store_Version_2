@@ -69,6 +69,7 @@
         {% block content %}
         {% endblock %}
     </main>
+    {% include "partials/_footer.html"  %}
 
     <script>
         // Theme persistence (default to dark for a modern tech feel)
@@ -84,5 +85,7 @@
             localStorage.setItem('techstore-theme', next);
         }
     </script>
+
 </body>
 </html>
+

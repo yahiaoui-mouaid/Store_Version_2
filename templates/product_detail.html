@@ -1,0 +1,242 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="home-wrap">
+    <div id="product-detail-container">
+        <div class="loading-placeholder">Loading product details...</div>
+    </div>
+</div>
+
+<script>
+    // ─────────────── HELPER FUNCTIONS ───────────────
+    async function fetchJSON(url, options = {}) {
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 8000);
+        try {
+            const res = await fetch(url, { ...options, signal: controller.signal });
+            clearTimeout(timeout);
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            return await res.json();
+        } catch (err) {
+            clearTimeout(timeout);
+            console.warn(`Fetch failed for ${url}:`, err.message);
+            return null;
+        }
+    }
+
+    function escapeHTML(str) {
+        if (!str) return '';
+        const div = document.createElement('div');
+        div.textContent = str;
+        return div.innerHTML;
+    }
+
+// ─────────────── AUTH HELPERS ───────────────
+    function getStoredTokens() {
+        const raw = localStorage.getItem('auth_tokens');
+        if (raw) { try { return JSON.parse(raw); } catch (e) {} }
+        const legacyAccess = localStorage.getItem('access_token');
+        return legacyAccess ? { access: legacyAccess } : null;
+    }
+
+    async function refreshAccessToken(refreshToken) {
+        try {
+            const res = await fetch('/api/auth/jwt/refresh/', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ refresh: refreshToken })
+            });
+            if (res.ok) {
+                const data = await res.json();
+                const tokens = getStoredTokens() || {};
+                tokens.access = data.access;
+                localStorage.setItem('auth_tokens', JSON.stringify(tokens));
+                return data.access;
+            }
+        } catch (e) { console.warn('Token refresh failed:', e); }
+        return null;
+    }
+
+    async function fetchWithAuth(url, options = {}) {
+        let tokens = getStoredTokens();
+        if (!tokens || !tokens.access) {
+            return { ok: false, status: 401, json: async () => ({ detail: 'Not authenticated.' }) };
+        }
+
+        const makeReq = (token, prefix) => fetch(url, {
+            ...options,
+            headers: {
+                'Authorization': `${prefix} ${token}`,
+                'Content-Type': 'application/json',
+                ...(options.headers || {})
+            }
+        });
+
+        const PREFIX_CACHE_KEY = 'auth_header_prefix';
+        const cachedPrefix = localStorage.getItem(PREFIX_CACHE_KEY);
+        const firstPrefix = cachedPrefix === 'JWT' ? 'JWT' : 'Bearer';
+        const secondPrefix = firstPrefix === 'Bearer' ? 'JWT' : 'Bearer';
+
+        let response = await makeReq(tokens.access, firstPrefix);
+        let workingPrefix = firstPrefix;
+
+        if (response.status === 401) {
+            response = await makeReq(tokens.access, secondPrefix);
+            workingPrefix = secondPrefix;
+        }
+
+        if (response.status === 401 && tokens.refresh) {
+            const newAccess = await refreshAccessToken(tokens.refresh);
+            if (newAccess) {
+                response = await makeReq(newAccess, firstPrefix);
+                workingPrefix = firstPrefix;
+                if (response.status === 401) {
+                    response = await makeReq(newAccess, secondPrefix);
+                    workingPrefix = secondPrefix;
+                }
+            }
+        }
+
+        if (response.ok) {
+            localStorage.setItem(PREFIX_CACHE_KEY, workingPrefix);
+        }
+
+        return response;
+    }
+
+    async function addToCart(productId, btn) {
+        if (!getStoredTokens()) {
+            window.location.href = `/login/?next=${encodeURIComponent(window.location.pathname)}`;
+            return;
+        }
+
+        const originalHTML = btn.innerHTML;
+        btn.disabled = true;
+        btn.innerHTML = 'Adding…';
+
+        try {
+            const response = await fetchWithAuth('/api/cart/items/', {
+                method: 'POST',
+                body: JSON.stringify({ item_id: productId, quantity: 1 })
+            });
+
+            if (!response.ok) {
+                const errorData = await response.json().catch(() => ({}));
+                throw new Error(errorData.detail || 'Could not add item.');
+            }
+
+            btn.innerHTML = '<i class="fas fa-check"></i> Added!';
+        } catch (err) {
+            console.error('Add to cart failed:', err.message);
+            btn.innerHTML = '<i class="fas fa-times"></i> Failed';
+        } finally {
+            setTimeout(() => {
+                btn.disabled = false;
+                btn.innerHTML = originalHTML;
+            }, 1400);
+        }
+    }
+
+    // ─────────────── PAGE LOGIC ───────────────
+    
+    // Grab the slug passed from your Django view (views.py)
+    const productSlug = "{{ product_slug }}";
+
+    async function loadSingleProduct() {
+        const container = document.getElementById('product-detail-container');
+        
+        // Make the API request using the slug
+        const data = await fetchJSON(`/api/products/${productSlug}/`);
+        
+        if (!data) {
+            container.innerHTML = '<div class="empty-state">Product not found.</div>';
+            return;
+        }
+
+        // Format price and discount handling
+        const rawPrice = parseFloat(data.price) || 0;
+        const discountPrice = data.discount_price ? parseFloat(data.discount_price) : null;
+        
+        let priceHTML = `<span style="font-size: 2rem; font-weight: 700; color: var(--text-primary);">$${rawPrice.toFixed(2)}</span>`;
+        if (data.is_on_sale && discountPrice) {
+            priceHTML = `
+                <span style="font-size: 2rem; font-weight: 700; color: var(--accent);">$${discountPrice.toFixed(2)}</span>
+                <span style="font-size: 1.2rem; text-decoration: line-through; color: var(--text-muted); margin-left: 10px;">$${rawPrice.toFixed(2)}</span>
+                <span style="background: #e63946; color: white; font-size: 0.8rem; font-weight: bold; padding: 2px 8px; border-radius: 4px; margin-left: 8px; vertical-align: middle;">${data.discount_percentage}% OFF</span>
+            `;
+        }
+
+        // Build dynamic specifications list
+        let specsHTML = '';
+        if (data.specifications && Object.keys(data.specifications).length > 0) {
+            specsHTML = Object.entries(data.specifications)
+                .map(([key, val]) => `<li style="margin-bottom: 4px;"><strong>${escapeHTML(key)}:</strong> ${escapeHTML(String(val))}</li>`)
+                .join('');
+        } else {
+            specsHTML = '<li>No detailed specifications listed.</li>';
+        }
+
+        // Format dates
+        const createdDate = data.created_at ? new Date(data.created_at).toLocaleDateString() : 'N/A';
+        const updatedDate = data.updated_at ? new Date(data.updated_at).toLocaleDateString() : 'N/A';
+
+        // Render the complete product details
+        container.innerHTML = `
+            <div class="section-header">
+                <h2 class="section-title">
+                    <span class="title-accent"></span>
+                    ${escapeHTML(data.title)}
+                </h2>
+            </div>
+            
+            <div style="display: flex; gap: 30px; flex-wrap: wrap; background: var(--bg-surface); padding: 24px; border-radius: var(--radius); border: 1px solid var(--border-subtle); box-shadow: var(--shadow-card);">
+                
+                <div style="flex: 1; min-width: 300px; background: var(--bg-soft); border-radius: var(--radius-sm); padding: 20px; text-align: center; position: relative;">
+                    ${data.is_featured ? `<span style="position: absolute; top: 12px; left: 12px; background: #f39c12; color: white; padding: 4px 8px; border-radius: 4px; font-size: 0.75rem; font-weight: bold;">FEATURED</span>` : ''}
+                    <img src="${escapeHTML(data.image)}" alt="${escapeHTML(data.title)}" style="max-width: 100%; height: auto; object-fit: contain;">
+                </div>
+                
+                <div style="flex: 1; min-width: 300px; display: flex; flex-direction: column; justify-content: center;">
+                    <p style="color: var(--accent); font-weight: 600; text-transform: uppercase; font-size: 0.85rem; margin-bottom: 4px;">
+                        ${escapeHTML(data.category_detail?.name || '')}
+                    </p>
+                    <h3 style="font-size: 1.5rem; color: var(--text-primary); margin-bottom: 8px;">${escapeHTML(data.title)}</h3>
+                    <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 16px;">
+                        Brand: <strong>${escapeHTML(data.brand_name || 'N/A')}</strong> | SKU: <span style="font-family: monospace;">${escapeHTML(data.sku)}</span>
+                    </p>
+                    
+                    <div style="margin-bottom: 16px;">
+                        ${priceHTML}
+                    </div>
+
+                    <div style="margin-bottom: 16px; font-size: 0.9rem;">
+                        <strong>Availability:</strong> 
+                        ${data.inventory > 0 
+                            ? `<span style="color: #2ec4b6; font-weight: bold;">In Stock (${data.inventory} available)</span>` 
+                            : `<span style="color: #e63946; font-weight: bold;">Out of Stock</span>`}
+                    </div>
+
+                    <div style="margin-bottom: 20px; border-top: 1px solid var(--border-subtle); padding-top: 12px;">
+                        <h4 style="font-size: 1rem; margin-bottom: 8px; color: var(--text-primary);">Specifications</h4>
+                        <ul style="padding-left: 20px; font-size: 0.9rem; color: var(--text-muted); margin: 0;">
+                            ${specsHTML}
+                        </ul>
+                    </div>
+
+                    <button class="add-cart-btn" style="padding: 14px 24px; font-size: 1rem; width: fit-content; background: var(--accent); color: white;" ${data.inventory <= 0 ? 'disabled' : ''} onclick="addToCart(${data.id}, this)">
+                        <i class="fas fa-shopping-cart"></i> Add to Cart
+                    </button>
+
+                    <div style="margin-top: 20px; font-size: 0.75rem; color: var(--text-muted); border-top: 1px dashed var(--border-subtle); padding-top: 10px;">
+                        <span>Listed: ${createdDate}</span> | <span>Last Updated: ${updatedDate}</span>
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        loadSingleProduct();
+    });
+</script>
+{% endblock %}

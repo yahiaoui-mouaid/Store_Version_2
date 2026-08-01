@@ -1,0 +1,911 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+
+<style>
+
+  :root {
+    --color-bg: #090d16;
+    --color-surface: #111827;
+    --color-surface-hover: #1f2937;
+    --color-text: #f9fafb;
+    --color-text-muted: #9ca3af;
+    --color-accent: #06b6d4;
+    --color-accent-light: rgba(6, 182, 212, 0.1);
+    --color-accent-glow: rgba(6, 182, 212, 0.25);
+    --color-sage-light: #131d31;
+    --color-border: #1f293d;
+    --font-serif: 'JetBrains Mono', monospace;
+    --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
+    --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.4);
+    --shadow-md: 0 4px 12px -2px rgba(0, 0, 0, 0.5);
+    --shadow-lg: 0 10px 25px -5px rgba(0, 0, 0, 0.6), 0 0 15px var(--color-accent-glow);
+    --radius: 8px;
+  }
+
+  [data-theme="light"] {
+    --color-bg: #f8fafc;
+    --color-surface: #ffffff;
+    --color-surface-hover: #f1f5f9;
+    --color-text: #0f172a;
+    --color-text-muted: #64748b;
+    --color-accent: #0284c7;
+    --color-accent-light: rgba(2, 132, 199, 0.08);
+    --color-accent-glow: rgba(2, 132, 199, 0.15);
+    --color-sage-light: #f1f5f9;
+    --color-border: #e2e8f0;
+    --shadow-sm: 0 1px 2px 0 rgba(0,0,0,0.05);
+    --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.05);
+    --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.08);
+  }
+
+  .dashboard-page {
+    font-family: var(--font-sans);
+    background: var(--color-bg);
+    color: var(--color-text);
+    min-height: 100vh;
+    padding-bottom: 80px;
+  }
+
+  /* Tech Header / Hero */
+  .dashboard-hero {
+    background: radial-gradient(circle at 50% 0%, #1e293b 0%, var(--color-bg) 100%);
+    border-bottom: 1px solid var(--color-border);
+    padding: 60px 24px 80px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .dashboard-hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: linear-gradient(var(--color-border) 1px, transparent 1px),
+                      linear-gradient(90deg, var(--color-border) 1px, transparent 1px);
+    background-size: 32px 32px;
+    opacity: 0.25;
+  }
+  .dashboard-hero-content {
+    position: relative;
+    z-index: 1;
+    max-width: 700px;
+    margin: 0 auto;
+  }
+  .dashboard-hero-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--color-accent);
+    font-family: var(--font-serif);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+    padding: 4px 12px;
+    background: var(--color-accent-light);
+    border: 1px solid rgba(6, 182, 212, 0.3);
+    border-radius: 4px;
+  }
+  .dashboard-hero h1 {
+    font-family: var(--font-sans);
+    font-size: clamp(32px, 5vw, 44px);
+    font-weight: 700;
+    color: var(--color-text);
+    line-height: 1.2;
+    margin-bottom: 12px;
+    letter-spacing: -0.03em;
+  }
+  .dashboard-hero h1 em {
+    font-style: normal;
+    color: var(--color-accent);
+    text-shadow: 0 0 12px var(--color-accent-glow);
+  }
+  .dashboard-hero p {
+    color: var(--color-text-muted);
+    font-size: 15px;
+    font-weight: 400;
+    line-height: 1.6;
+  }
+
+  /* Stats Bar */
+  .stats-bar {
+    max-width: 1200px;
+    margin: -40px auto 0;
+    padding: 0 24px;
+    position: relative;
+    z-index: 2;
+  }
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 16px;
+  }
+  .stat-card {
+    background: var(--color-surface);
+    border-radius: var(--radius);
+    padding: 20px 24px;
+    border: 1px solid var(--color-border);
+    box-shadow: var(--shadow-md);
+    transition: all 0.2s ease;
+    position: relative;
+  }
+  .stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background: transparent;
+    transition: background 0.2s;
+  }
+  .stat-card:hover {
+    border-color: var(--color-accent);
+    transform: translateY(-2px);
+  }
+  .stat-card:hover::before {
+    background: var(--color-accent);
+  }
+  .stat-label {
+    font-family: var(--font-serif);
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--color-text-muted);
+    margin-bottom: 8px;
+  }
+  .stat-value {
+    font-family: var(--font-serif);
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--color-text);
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+  .stat-value.accent {
+    color: var(--color-accent);
+    text-shadow: 0 0 8px var(--color-accent-glow);
+  }
+
+  /* Main Content */
+  .dashboard-main {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 40px 24px 0;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+    gap: 16px;
+    border-bottom: 1px solid var(--color-border);
+    padding-bottom: 16px;
+  }
+  .section-header h2 {
+    font-family: var(--font-sans);
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--color-text);
+    letter-spacing: -0.01em;
+  }
+  .section-header span {
+    font-family: var(--font-serif);
+    font-size: 12px;
+    color: var(--color-accent);
+    background: var(--color-accent-light);
+    padding: 4px 8px;
+    border-radius: 4px;
+  }
+
+  /* Order Cards */
+  .orders-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .order-card {
+    background: var(--color-surface);
+    border-radius: var(--radius);
+    border: 1px solid var(--color-border);
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+    transition: all 0.2s ease;
+    animation: fadeInUp 0.3s ease both;
+  }
+  .order-card:hover {
+    box-shadow: var(--shadow-md);
+    border-color: rgba(6, 182, 212, 0.4);
+  }
+
+  .order-header {
+    padding: 16px 24px;
+    background: var(--color-sage-light);
+    border-bottom: 1px solid var(--color-border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .order-meta {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .order-id {
+    font-family: var(--font-serif);
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--color-text);
+  }
+  .order-id span {
+    color: var(--color-text-muted);
+    font-weight: 400;
+    font-size: 13px;
+    margin-left: 4px;
+  }
+  .role-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-family: var(--font-serif);
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .role-manager {
+    background: rgba(245, 158, 11, 0.1);
+    color: #f59e0b;
+    border: 1px solid rgba(245, 158, 11, 0.2);
+  }
+  .role-delivery {
+    background: rgba(59, 130, 246, 0.1);
+    color: #60a5fa;
+    border: 1px solid rgba(59, 130, 246, 0.2);
+  }
+  .role-customer {
+    background: rgba(16, 185, 129, 0.1);
+    color: #34d399;
+    border: 1px solid rgba(16, 185, 129, 0.2);
+  }
+  .role-default {
+    background: var(--color-surface-hover);
+    color: var(--color-text-muted);
+    border: 1px solid var(--color-border);
+  }
+  .order-date {
+    font-family: var(--font-serif);
+    font-size: 12px;
+    color: var(--color-text-muted);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .order-total {
+    text-align: right;
+  }
+  .order-total-label {
+    font-family: var(--font-serif);
+    font-size: 10px;
+    color: var(--color-text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 2px;
+  }
+  .order-total-value {
+    font-family: var(--font-serif);
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--color-accent);
+  }
+
+  /* Items Table */
+  .order-items {
+    padding: 0;
+  }
+  .items-header {
+    display: grid;
+    grid-template-columns: 1fr 80px 90px 90px 90px 90px;
+    gap: 16px;
+    padding: 12px 24px;
+    border-bottom: 1px solid var(--color-border);
+    font-family: var(--font-serif);
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--color-text-muted);
+    background: rgba(0, 0, 0, 0.15);
+  }
+  .items-header span:nth-child(2),
+  .items-header span:nth-child(3),
+  .items-header span:nth-child(4),
+  .items-header span:nth-child(5),
+  .items-header span:nth-child(6) {
+    text-align: right;
+  }
+  .item-row {
+    display: grid;
+    grid-template-columns: 1fr 80px 90px 90px 90px 90px;
+    gap: 16px;
+    padding: 12px 24px;
+    border-bottom: 1px solid var(--color-border);
+    align-items: center;
+    transition: background 0.15s;
+  }
+  .item-row:last-child {
+    border-bottom: none;
+  }
+  .item-row:hover {
+    background: var(--color-surface-hover);
+  }
+  .item-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .item-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 6px;
+    background: var(--color-sage-light);
+    border: 1px solid var(--color-border);
+    color: var(--color-accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+  .item-details h4 {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--color-text);
+    margin: 0 0 2px;
+  }
+  .item-details span {
+    font-family: var(--font-serif);
+    font-size: 11px;
+    color: var(--color-text-muted);
+  }
+  .item-qty, .item-price, .item-subtotal {
+    font-family: var(--font-serif);
+    text-align: right;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+  }
+  .item-qty {
+    font-weight: 600;
+    color: var(--color-text);
+  }
+  .item-price {
+    color: var(--color-text-muted);
+  }
+  .item-subtotal {
+    font-weight: 700;
+    color: var(--color-text);
+  }
+
+  .item-buy-price {
+    font-family: var(--font-serif);
+    text-align: right;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-text-muted);
+  }
+  .item-profit {
+    font-family: var(--font-serif);
+    text-align: right;
+    font-size: 13px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .item-profit.positive { color: #34d399; }
+  .item-profit.negative { color: #ef4444; }
+
+  .order-footer {
+    padding: 12px 24px;
+    background: var(--color-sage-light);
+    border-top: 1px solid var(--color-border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: var(--font-serif);
+    font-size: 12px;
+    color: var(--color-text-muted);
+  }
+  .order-footer strong {
+    color: var(--color-text);
+    font-weight: 600;
+  }
+
+  /* States */
+  .state-container {
+    text-align: center;
+    padding: 60px 24px;
+    max-width: 450px;
+    margin: 0 auto;
+  }
+  .state-container h3 {
+    font-family: var(--font-sans);
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 8px;
+    color: var(--color-text);
+  }
+  .state-container p {
+    color: var(--color-text-muted);
+    font-size: 14px;
+    line-height: 1.6;
+    margin-bottom: 20px;
+  }
+  .state-error h3 {
+    color: #ef4444;
+  }
+
+  .spinner {
+    width: 32px;
+    height: 32px;
+    margin: 0 auto 16px;
+    border: 2px solid var(--color-border);
+    border-top-color: var(--color-accent);
+    border-radius: 50%;
+    animation: spin 0.6s linear infinite;
+  }
+
+  .retry-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    background: var(--color-accent);
+    color: #000;
+    border: none;
+    border-radius: 4px;
+    font-family: var(--font-serif);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .retry-btn:hover {
+    filter: brightness(1.1);
+    box-shadow: 0 0 12px var(--color-accent-glow);
+  }
+
+  /* Skeleton */
+  .skeleton-card {
+    background: var(--color-surface);
+    border-radius: var(--radius);
+    border: 1px solid var(--color-border);
+    overflow: hidden;
+  }
+  .skeleton-header {
+    height: 60px;
+    background: linear-gradient(90deg, var(--color-surface) 25%, var(--color-surface-hover) 50%, var(--color-surface) 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.5s infinite;
+  }
+  .skeleton-body {
+    padding: 20px;
+  }
+  .skeleton-line {
+    height: 12px;
+    background: linear-gradient(90deg, var(--color-surface) 25%, var(--color-surface-hover) 50%, var(--color-surface) 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.5s infinite;
+    border-radius: 4px;
+    margin-bottom: 12px;
+  }
+  .skeleton-line.short { width: 30%; }
+  .skeleton-line.medium { width: 60%; }
+  .skeleton-line.long { width: 100%; }
+
+  @keyframes shimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+  }
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+
+  /* Responsive */
+  @media (max-width: 968px) {
+    .stats-grid { grid-template-columns: repeat(3, 1fr); }
+  }
+  @media (max-width: 640px) {
+    .dashboard-hero { padding: 40px 20px 60px; }
+    .stats-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+    .stat-card { padding: 16px; }
+    .stat-value { font-size: 22px; }
+    .items-header { display: none; }
+    .item-row {
+      grid-template-columns: 1fr auto;
+      gap: 8px 16px;
+      padding: 12px 16px;
+    }
+    .item-info { grid-column: 1 / -1; }
+    .item-qty::before { content: 'Qty: '; color: var(--color-text-muted); font-weight: 400; }
+    .item-buy-price::before { content: 'Buy: '; color: var(--color-text-muted); font-weight: 400; }
+    .item-price::before { content: 'Sell: '; color: var(--color-text-muted); font-weight: 400; }
+    .item-profit::before { content: 'Profit: '; font-weight: 400; }
+    .item-subtotal::before { content: 'Subtotal: '; color: var(--color-text-muted); font-weight: 400; }
+    .order-header { padding: 16px; }
+    .order-total-value { font-size: 18px; }
+    .order-footer { padding: 12px 16px; flex-direction: column; gap: 6px; text-align: center; }
+  }
+</style>
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<div class="dashboard-page">
+  <!-- Hero -->
+  <header class="dashboard-hero">
+    <div class="dashboard-hero-content">
+      <div class="dashboard-hero-label">Administration</div>
+      <h1>Order <em>Dashboard</em></h1>
+      <p>Track order history, monitor sales, and review customer activity across your restaurant.</p>
+    </div>
+  </header>
+
+  <!-- Stats -->
+  <section class="stats-bar">
+    <div class="stats-grid" id="statsGrid">
+      <article class="stat-card">
+        <div class="stat-label">Total Orders</div>
+        <div class="stat-value" id="statOrders">—</div>
+      </article>
+      <article class="stat-card">
+        <div class="stat-label">Total Revenue</div>
+        <div class="stat-value accent" id="statRevenue">—</div>
+      </article>
+      <article class="stat-card">
+        <div class="stat-label">Total Profit</div>
+        <div class="stat-value accent" id="statProfit">—</div>
+      </article>
+      <article class="stat-card">
+        <div class="stat-label">Items Sold</div>
+        <div class="stat-value" id="statItems">—</div>
+      </article>
+      <article class="stat-card">
+        <div class="stat-label">Unique Users</div>
+        <div class="stat-value" id="statUsers">—</div>
+      </article>
+
+    </div>
+  </section>
+
+  <!-- Main Content -->
+  <main class="dashboard-main">
+    <div class="section-header">
+      <h2>Recent Orders</h2>
+      <span id="orderCount">Loading...</span>
+    </div>
+
+    <div id="ordersContainer">
+      <!-- Skeleton loading -->
+      <div class="orders-list">
+        <div class="skeleton-card">
+          <div class="skeleton-header"></div>
+          <div class="skeleton-body">
+            <div class="skeleton-line short"></div>
+            <div class="skeleton-line medium"></div>
+            <div class="skeleton-line long"></div>
+          </div>
+        </div>
+        <div class="skeleton-card">
+          <div class="skeleton-header"></div>
+          <div class="skeleton-body">
+            <div class="skeleton-line short"></div>
+            <div class="skeleton-line medium"></div>
+            <div class="skeleton-line long"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+
+
+<script>
+  const API_BASE = '';
+  const PREFIX_CACHE_KEY = 'auth_header_prefix';
+
+  // ==================== AUTH HELPERS ====================
+  function getStoredTokens() {
+    const raw = localStorage.getItem('auth_tokens');
+    if (raw) { try { return JSON.parse(raw); } catch (e) {} }
+    const legacyAccess = localStorage.getItem('access_token');
+    return legacyAccess ? { access: legacyAccess } : null;
+  }
+
+  async function refreshAccessToken(refreshToken) {
+    try {
+      const res = await fetch(`${API_BASE}/api/auth/jwt/refresh/`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ refresh: refreshToken })
+      });
+      if (res.ok) {
+        const data = await res.json();
+        const tokens = getStoredTokens() || {};
+        tokens.access = data.access;
+        localStorage.setItem('auth_tokens', JSON.stringify(tokens));
+        return data.access;
+      }
+    } catch (e) { console.warn('Token refresh failed:', e); }
+    return null;
+  }
+
+  async function fetchWithAuth(url, options = {}) {
+    let tokens = getStoredTokens();
+    if (!tokens || !tokens.access) {
+      return { ok: false, status: 401, json: async () => ({ detail: 'Not authenticated.' }) };
+    }
+
+    const makeReq = (token, prefix) => fetch(url, {
+      ...options,
+      headers: {
+        'Authorization': `${prefix} ${token}`,
+        'Content-Type': 'application/json',
+        ...(options.headers || {})
+      }
+    });
+
+    const cachedPrefix = localStorage.getItem(PREFIX_CACHE_KEY);
+    const firstPrefix = cachedPrefix === 'JWT' ? 'JWT' : 'Bearer';
+    const secondPrefix = firstPrefix === 'Bearer' ? 'JWT' : 'Bearer';
+
+    let response = await makeReq(tokens.access, firstPrefix);
+    let workingPrefix = firstPrefix;
+
+    if (response.status === 401) {
+      response = await makeReq(tokens.access, secondPrefix);
+      workingPrefix = secondPrefix;
+    }
+
+    if (response.status === 401 && tokens.refresh) {
+      const newAccess = await refreshAccessToken(tokens.refresh);
+      if (newAccess) {
+        response = await makeReq(newAccess, firstPrefix);
+        workingPrefix = firstPrefix;
+        if (response.status === 401) {
+          response = await makeReq(newAccess, secondPrefix);
+          workingPrefix = secondPrefix;
+        }
+      }
+    }
+
+    if (response.ok) {
+      localStorage.setItem(PREFIX_CACHE_KEY, workingPrefix);
+    }
+
+    return response;
+  }
+
+  // Category emojis for item icons
+  const categoryEmojis = {
+                'laptop': '💻', 'laptops': '💻', 'notebook': '💻',
+                'phone': '📱', 'smartphone': '📱', 'mobile': '📱',
+                'audio': '🎧', 'headphone': '🎧', 'earphone': '🎧', 'speaker': '🔊',
+                'keyboard': '⌨️', 'mouse': '🖱️',
+                'monitor': '🖥️', 'display': '🖥️', 'screen': '🖥️',
+                'gaming': '🎮', 'game': '🎮',
+                'watch': '⌚', 'wearable': '⌚', 'smartwatch': '⌚',
+                'camera': '📷', 'tablet': '📋', 'tv': '📺',
+                'printer': '🖨️', 'storage': '💾', 'ssd': '💾',
+                'default': '🛒',
+  };
+
+  function formatDate(isoString) {
+    if (!isoString) return '—';
+    const date = new Date(isoString);
+    return date.toLocaleDateString('en-US', {
+      year: 'numeric', month: 'short', day: 'numeric'
+    }) + ' at ' + date.toLocaleTimeString('en-US', {
+      hour: '2-digit', minute: '2-digit'
+    });
+  }
+
+  function getRoleBadgeClass(role) {
+    if (!role) return 'role-default';
+    const upper = role.toUpperCase();
+    if (upper.includes('MANAGER')) return 'role-manager';
+    if (upper.includes('DELIVERY')) return 'role-delivery';
+    if (upper.includes('CUSTOMER')) return 'role-customer';
+    return 'role-default';
+  }
+
+  async function fetchDashboard() {
+    const container = document.getElementById('ordersContainer');
+
+    if (!getStoredTokens()) {
+      container.innerHTML = `
+        <div class="state-container state-error">
+          <h3>Authentication Required</h3>
+          <p>Please log in as a manager to view the dashboard.</p>
+        </div>
+      `;
+      return;
+    }
+
+    try {
+      const response = await fetchWithAuth(`${API_BASE}/api/dashboard/`, { method: 'GET' });
+
+      if (!response.ok) {
+        const body = await response.json().catch(() => ({}));
+        throw new Error(`HTTP ${response.status}: ${body.detail || 'no detail'}`);
+      }
+
+      const data = await response.json();
+      const orders = data.orders || [];
+      const count = data.count || orders.length;
+
+      renderStats(orders);
+      renderOrders(orders, count);
+
+    } catch (err) {
+      console.error('Dashboard fetch error:', err);
+      container.innerHTML = `
+        <div class="state-container state-error">
+          <h3>Couldn't Load Dashboard</h3>
+          <p>${err.message}</p>
+          <button class="retry-btn" onclick="fetchDashboard()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="23 4 23 10 17 10"></polyline>
+              <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+            </svg>
+            Retry
+          </button>
+        </div>
+      `;
+    }
+  }
+
+  function renderStats(orders) {
+    const totalOrders = orders.length;
+    const totalRevenue = orders.reduce((sum, o) => sum + parseFloat(o.total_price || 0), 0);
+    const totalItems = orders.reduce((sum, o) => sum + (o.items || []).reduce((s, i) => s + (i.quantity || 0), 0), 0);
+    const uniqueUsers = new Set(orders.map(o => o.user_id || o.user_display)).size;
+
+    const totalProfit = orders.reduce((sum, o) => {
+      return sum + (o.items || []).reduce((s, i) => {
+        const sellPrice = parseFloat(i.price_at_time || 0);
+        const buyPrice = parseFloat(i.item?.buy_price || 0);
+        const qty = i.quantity || 0;
+        return s + (sellPrice - buyPrice) * qty;
+      }, 0);
+    }, 0);
+
+    document.getElementById('statOrders').textContent = totalOrders.toLocaleString();
+    document.getElementById('statRevenue').textContent = '$' + totalRevenue.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    document.getElementById('statProfit').textContent = '$' + totalProfit.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    document.getElementById('statItems').textContent = totalItems.toLocaleString();
+    document.getElementById('statUsers').textContent = uniqueUsers.toLocaleString();
+  }
+
+  function renderOrders(orders, count) {
+    const container = document.getElementById('ordersContainer');
+    const countEl = document.getElementById('orderCount');
+
+    countEl.textContent = `${count} order${count !== 1 ? 's' : ''}`;
+
+    if (orders.length === 0) {
+      container.innerHTML = `
+        <div class="state-container">
+          <h3>No Orders Yet</h3>
+          <p>There are no orders to display at the moment. New orders will appear here once customers start placing them.</p>
+        </div>
+      `;
+      return;
+    }
+
+    const html = orders.map((order, index) => {
+      const roleClass = getRoleBadgeClass(order.user_role);
+      const roleName = order.user_role || 'User';
+      const userName = order.user_display || 'Unknown';
+      const dateStr = formatDate(order.date_ordered);
+      const total = parseFloat(order.total_price || 0).toFixed(2);
+      const itemsCount = (order.items || []).reduce((sum, i) => sum + (i.quantity || 0), 0);
+
+      // Corrected itemsHtml with buy price and profit
+      const itemsHtml = (order.items || []).map(item => {
+        const categoryName = item.item?.category_detail?.name || '';
+        const emoji = categoryEmojis[categoryName] || categoryEmojis['default'];
+        const title = item.item?.title || 'Unknown Item';
+        const qty = item.quantity || 0;
+        const sellPrice = parseFloat(item.price_at_time || 0);
+        const buyPrice = parseFloat(item.item?.buy_price || 0);
+        const subtotal = parseFloat(item.subtotal || 0).toFixed(2);
+        const lineProfit = (sellPrice - buyPrice) * qty;
+        const profitClass = lineProfit >= 0 ? 'positive' : 'negative';
+
+        return `
+          <div class="item-row">
+            <div class="item-info">
+              <div class="item-icon">${emoji}</div>
+              <div class="item-details">
+                <h4>${title}</h4>
+                <span>${categoryName}</span>
+              </div>
+            </div>
+            <span class="item-qty">${qty}</span>
+            <span class="item-buy-price">$${buyPrice.toFixed(2)}</span>
+            <span class="item-price">$${sellPrice.toFixed(2)}</span>
+            <span class="item-profit ${profitClass}">${lineProfit >= 0 ? '' : '-'}$${Math.abs(lineProfit).toFixed(2)}</span>
+            <span class="item-subtotal">$${subtotal}</span>
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <article class="order-card" style="animation-delay: ${index * 0.08}s">
+          <div class="order-header">
+            <div class="order-meta">
+              <div class="order-id">#${order.id}<span>Order</span></div>
+              <span class="role-badge ${roleClass}">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                  <circle cx="12" cy="7" r="4"></circle>
+                </svg>
+                ${roleName}
+              </span>
+              <span class="order-date">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                  <line x1="16" y1="2" x2="16" y2="6"></line>
+                  <line x1="8" y1="2" x2="8" y2="6"></line>
+                  <line x1="3" y1="10" x2="21" y2="10"></line>
+                </svg>
+                ${dateStr}
+              </span>
+            </div>
+            <div class="order-total">
+              <div class="order-total-label">Total</div>
+              <div class="order-total-value">$${total}</div>
+            </div>
+          </div>
+          <div class="order-items">
+            <div class="items-header">
+              <span>Item</span>
+              <span>Qty</span>
+              <span>Buy</span>
+              <span>Sell</span>
+              <span>Profit</span>
+              <span>Subtotal</span>
+            </div>
+            ${itemsHtml}
+          </div>
+          <div class="order-footer">
+            <span>Ordered by <strong>${userName}</strong></span>
+            <span>${itemsCount} item${itemsCount !== 1 ? 's' : ''}</span>
+          </div>
+        </article>
+      `;
+    }).join('');
+
+    container.innerHTML = `<div class="orders-list">${html}</div>`;
+  }
+
+  fetchDashboard();
+</script>
+
+
+
+{% endblock %}

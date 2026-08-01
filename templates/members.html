@@ -1,0 +1,203 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="members-page">
+    <h1>Team Members</h1>
+    <div id="members-container" class="members-grid">
+        <p id="loading-text">Loading members...</p>
+    </div>
+</div>
+
+
+
+<style>
+    .members-grid {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1.5rem;
+        padding: 2rem;
+        justify-content: center;
+    }
+
+    .member-card {
+        background: #fff;
+        border-radius: 12px;
+        padding: 1.5rem;
+        width: 220px;
+        text-align: center;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .member-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 12px 24px rgba(0, 0, 0, 0.15);
+    }
+
+    .member-avatar {
+        width: 64px;
+        height: 64px;
+        border-radius: 50%;
+        background: #4f46e5;
+        color: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        font-weight: bold;
+        margin: 0 auto 1rem;
+    }
+
+    .member-role {
+        display: inline-block;
+        margin-top: 0.5rem;
+        padding: 0.25rem 0.75rem;
+        border-radius: 999px;
+        font-size: 0.8rem;
+        text-transform: capitalize;
+        background: #eef2ff;
+        color: #4f46e5;
+    }
+
+    .error-text {
+        color: #dc2626;
+        text-align: center;
+        width: 100%;
+    }
+</style>
+
+
+<script>
+    const API_BASE = '';
+    const PREFIX_CACHE_KEY = 'auth_header_prefix';
+
+    // ==================== AUTH HELPERS ====================
+    function getStoredTokens() {
+        const raw = localStorage.getItem('auth_tokens');
+        if (raw) { try { return JSON.parse(raw); } catch (e) {} }
+        const legacyAccess = localStorage.getItem('access_token');
+        return legacyAccess ? { access: legacyAccess } : null;
+    }
+
+    async function refreshAccessToken(refreshToken) {
+        try {
+            const res = await fetch(`${API_BASE}/api/auth/jwt/refresh/`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ refresh: refreshToken })
+            });
+            if (res.ok) {
+                const data = await res.json();
+                const tokens = getStoredTokens() || {};
+                tokens.access = data.access;
+                localStorage.setItem('auth_tokens', JSON.stringify(tokens));
+                return data.access;
+            }
+        } catch (e) { console.warn('Token refresh failed:', e); }
+        return null;
+    }
+
+    async function fetchWithAuth(url, options = {}) {
+        let tokens = getStoredTokens();
+        if (!tokens || !tokens.access) {
+            return { ok: false, status: 401, json: async () => ({ detail: 'Not authenticated.' }) };
+        }
+
+        const makeReq = (token, prefix) => fetch(url, {
+            ...options,
+            headers: {
+                'Authorization': `${prefix} ${token}`,
+                'Content-Type': 'application/json',
+                ...(options.headers || {})
+            }
+        });
+
+        const cachedPrefix = localStorage.getItem(PREFIX_CACHE_KEY);
+        const firstPrefix = cachedPrefix === 'JWT' ? 'JWT' : 'Bearer';
+        const secondPrefix = firstPrefix === 'Bearer' ? 'JWT' : 'Bearer';
+
+        let response = await makeReq(tokens.access, firstPrefix);
+        let workingPrefix = firstPrefix;
+
+        if (response.status === 401) {
+            response = await makeReq(tokens.access, secondPrefix);
+            workingPrefix = secondPrefix;
+        }
+
+        if (response.status === 401 && tokens.refresh) {
+            const newAccess = await refreshAccessToken(tokens.refresh);
+            if (newAccess) {
+                response = await makeReq(newAccess, firstPrefix);
+                workingPrefix = firstPrefix;
+                if (response.status === 401) {
+                    response = await makeReq(newAccess, secondPrefix);
+                    workingPrefix = secondPrefix;
+                }
+            }
+        }
+
+        if (response.ok) {
+            localStorage.setItem(PREFIX_CACHE_KEY, workingPrefix);
+        }
+
+        return response;
+    }
+
+    function escapeHTML(str) {
+        if (str === null || str === undefined) return '';
+        const div = document.createElement('div');
+        div.textContent = String(str);
+        return div.innerHTML;
+    }
+
+    // ==================== LOAD MEMBERS ====================
+    async function loadMembers() {
+        const container = document.getElementById('members-container');
+
+        if (!getStoredTokens()) {
+            container.innerHTML = '<p class="error-text">No token found. Please log in again.</p>';
+            return;
+        }
+
+        try {
+            const response = await fetchWithAuth(`${API_BASE}/api/auth/users/`, { method: 'GET' });
+
+            if (!response.ok) {
+                const body = await response.json().catch(() => ({}));
+                throw new Error(`HTTP ${response.status}: ${body.detail || 'no detail'}`);
+            }
+
+            const data = await response.json();
+            const members = Array.isArray(data) ? data : (data.results || []);
+            container.innerHTML = '';
+
+            if (members.length === 0) {
+                container.innerHTML = '<p>No members found.</p>';
+                return;
+            }
+
+            members.forEach(member => {
+                const card = document.createElement('div');
+                card.className = 'member-card';
+                const initial = (member.username || '?').charAt(0).toUpperCase();
+
+                card.innerHTML = `
+                    <div class="member-avatar">${escapeHTML(initial)}</div>
+                    <h3>${escapeHTML(member.username)}</h3>
+                    <span class="member-role">${escapeHTML(member.role)}</span>
+                `;
+                container.appendChild(card);
+            });
+
+        } catch (error) {
+            console.error('Failed to load members:', error);
+            container.innerHTML = `<p class="error-text">Failed to load members: ${escapeHTML(error.message)}</p>`;
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', loadMembers);
+</script>
+
+
+{% endblock %}

@@ -1,1442 +1,221 @@
 {% extends 'base.html' %}
 
 {% block content %}
-{% load static %}
+<script src="https://cdn.tailwindcss.com"></script>
 
-<head>
-    <title>{% block title %}My Orders{% endblock %}</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <style>
-        :root {
-            --bg-primary: #0a0e17;
-            --bg-secondary: #111827;
-            --bg-card: #161c28;
-            --bg-card-hover: #1c2335;
-            --bg-elevated: #1e2738;
-            --border: #252d3d;
-            --border-light: #2d3648;
-            --text-primary: #f1f5f9;
-            --text-secondary: #cbd5e1;
-            --text-muted: #94a3b8;
-            --text-dim: #64748b;
-            --accent: #3b82f6;
-            --accent-hover: #2563eb;
-            --accent-glow: rgba(59, 130, 246, 0.25);
-            --green: #10b981;
-            --green-bg: rgba(16, 185, 129, 0.12);
-            --amber: #f59e0b;
-            --amber-bg: rgba(245, 158, 11, 0.12);
-            --blue: #3b82f6;
-            --blue-bg: rgba(59, 130, 246, 0.12);
-            --purple: #8b5cf6;
-            --purple-bg: rgba(139, 92, 246, 0.12);
-            --red: #ef4444;
-            --red-bg: rgba(239, 68, 68, 0.12);
-            --teal: #14b8a6;
-            --teal-bg: rgba(20, 184, 166, 0.12);
-            --radius-sm: 8px;
-            --radius: 12px;
-            --radius-lg: 16px;
-            --radius-xl: 20px;
-            --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
-            --shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
-            --shadow-lg: 0 12px 40px rgba(0, 0, 0, 0.5);
-            --shadow-glow: 0 0 30px rgba(59, 130, 246, 0.15);
-            --transition: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-            --transition-smooth: 0.35s cubic-bezier(0.4, 0, 0.2, 1);
-        }
+<style>
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: #f1f1f1; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+</style>
 
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+<div class="max-w-4xl mx-auto p-4 md:p-8">
+    <header class="mb-8">
+        <h1 class="text-3xl font-bold text-gray-900">Order History</h1>
+        <p class="text-gray-500 mt-2">Review your past purchases and receipts.</p>
+    </header>
 
-        body {
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-            background: var(--bg-primary);
-            color: var(--text-primary);
-            line-height: 1.6;
-            min-height: 100vh;
-            -webkit-font-smoothing: antialiased;
-            -moz-osx-font-smoothing: grayscale;
-        }
-
-        /* Page Container */
-        .orders-page {
-            max-width: 1320px;
-            margin: 0 auto;
-            padding: 28px 24px 60px;
-        }
-
-        /* Header */
-        .page-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            flex-wrap: wrap;
-            gap: 16px;
-            margin-bottom: 28px;
-        }
-
-        .page-header-left h1 {
-            font-size: 1.85rem;
-            font-weight: 700;
-            letter-spacing: -0.02em;
-            color: var(--text-primary);
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .page-header-left h1 i {
-            color: var(--accent);
-            font-size: 1.5rem;
-        }
-
-        .page-header-left .subtitle {
-            font-size: 0.875rem;
-            color: var(--text-muted);
-            margin-top: 2px;
-            font-weight: 400;
-        }
-
-        .header-actions {
-            display: flex;
-            gap: 10px;
-            flex-wrap: wrap;
-        }
-
-        .btn {
-            display: inline-flex;
-            align-items: center;
-            gap: 7px;
-            padding: 10px 18px;
-            border-radius: 25px;
-            font-size: 0.875rem;
-            font-weight: 500;
-            cursor: pointer;
-            border: 1px solid transparent;
-            transition: all var(--transition);
-            text-decoration: none;
-            white-space: nowrap;
-            letter-spacing: 0.01em;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .btn-primary {
-            background: var(--accent);
-            color: #fff;
-            border-color: var(--accent);
-            box-shadow: 0 2px 10px var(--accent-glow);
-        }
-        .btn-primary:hover {
-            background: var(--accent-hover);
-            border-color: var(--accent-hover);
-            box-shadow: 0 6px 20px rgba(59, 130, 246, 0.35);
-            transform: translateY(-1px);
-        }
-
-        .btn-outline {
-            background: transparent;
-            color: var(--text-secondary);
-            border-color: var(--border-light);
-        }
-        .btn-outline:hover {
-            background: var(--bg-elevated);
-            border-color: var(--text-muted);
-            color: var(--text-primary);
-        }
-
-        .btn-sm {
-            padding: 6px 14px;
-            font-size: 0.8rem;
-            border-radius: 20px;
-            gap: 5px;
-        }
-
-        .btn-xs {
-            padding: 4px 10px;
-            font-size: 0.75rem;
-            border-radius: 16px;
-            gap: 4px;
-        }
-
-        .btn-ghost {
-            background: transparent;
-            border: none;
-            color: var(--text-muted);
-            padding: 6px 10px;
-            cursor: pointer;
-            border-radius: 20px;
-            transition: all var(--transition);
-        }
-        .btn-ghost:hover {
-            color: var(--text-primary);
-            background: var(--bg-elevated);
-        }
-
-        .btn-success {
-            background: var(--green);
-            color: #000;
-            border-color: var(--green);
-            font-weight: 600;
-        }
-        .btn-success:hover {
-            background: #059669;
-            border-color: #059669;
-            color: #fff;
-            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.35);
-            transform: translateY(-1px);
-        }
-
-        /* Stats Bar */
-        .stats-bar {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-            gap: 14px;
-            margin-bottom: 28px;
-        }
-
-        .stat-card {
-            background: var(--bg-card);
-            border: 1px solid var(--border);
-            border-radius: var(--radius-lg);
-            padding: 18px 20px;
-            display: flex;
-            align-items: center;
-            gap: 14px;
-            transition: all var(--transition-smooth);
-            cursor: pointer;
-            position: relative;
-            overflow: hidden;
-        }
-        .stat-card:hover {
-            background: var(--bg-card-hover);
-            border-color: var(--border-light);
-            box-shadow: var(--shadow);
-            transform: translateY(-2px);
-        }
-        .stat-card.active {
-            border-color: var(--accent);
-            box-shadow: 0 0 0 3px var(--accent-glow);
-            background: var(--bg-card-hover);
-        }
-        .stat-icon {
-            width: 44px;
-            height: 44px;
-            border-radius: var(--radius);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.2rem;
-            flex-shrink: 0;
-        }
-        .stat-icon.processing {
-            background: var(--amber-bg);
-            color: var(--amber);
-        }
-        .stat-icon.shipped {
-            background: var(--blue-bg);
-            color: var(--blue);
-        }
-        .stat-icon.delivered {
-            background: var(--green-bg);
-            color: var(--green);
-        }
-        .stat-icon.returned {
-            background: var(--purple-bg);
-            color: var(--purple);
-        }
-        .stat-icon.all {
-            background: var(--teal-bg);
-            color: var(--teal);
-        }
-        .stat-info .stat-value {
-            font-size: 1.5rem;
-            font-weight: 700;
-            letter-spacing: -0.02em;
-            color: var(--text-primary);
-        }
-        .stat-info .stat-label {
-            font-size: 0.78rem;
-            color: var(--text-muted);
-            font-weight: 500;
-        }
-
-        /* Search & Filter Row */
-        .filter-row {
-            display: flex;
-            gap: 12px;
-            flex-wrap: wrap;
-            margin-bottom: 22px;
-            align-items: center;
-        }
-        .search-box {
-            position: relative;
-            flex: 1;
-            min-width: 240px;
-            max-width: 400px;
-        }
-        .search-box input {
-            width: 100%;
-            padding: 11px 16px 11px 42px;
-            border-radius: 25px;
-            border: 1px solid var(--border-light);
-            background: var(--bg-card);
-            color: var(--text-primary);
-            font-size: 0.875rem;
-            font-family: inherit;
-            transition: all var(--transition);
-            outline: none;
-        }
-        .search-box input:focus {
-            border-color: var(--accent);
-            box-shadow: 0 0 0 3px var(--accent-glow);
-            background: var(--bg-elevated);
-        }
-        .search-box input::placeholder {
-            color: var(--text-dim);
-        }
-        .search-box i {
-            position: absolute;
-            left: 15px;
-            top: 50%;
-            transform: translateY(-50%);
-            color: var(--text-dim);
-            font-size: 0.9rem;
-            pointer-events: none;
-        }
-        .filter-select {
-            padding: 11px 32px 11px 14px;
-            border-radius: 25px;
-            border: 1px solid var(--border-light);
-            background: var(--bg-card);
-            color: var(--text-primary);
-            font-size: 0.875rem;
-            font-family: inherit;
-            cursor: pointer;
-            outline: none;
-            appearance: none;
-            -webkit-appearance: none;
-            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'%3E%3C/path%3E%3C/svg%3E");
-            background-repeat: no-repeat;
-            background-position: right 12px center;
-            transition: all var(--transition);
-            min-width: 150px;
-        }
-        .filter-select:focus {
-            border-color: var(--accent);
-            box-shadow: 0 0 0 3px var(--accent-glow);
-        }
-
-        /* Orders List */
-        .orders-list {
-            display: flex;
-            flex-direction: column;
-            gap: 16px;
-        }
-
-        .order-card {
-            background: var(--bg-card);
-            border: 1px solid var(--border);
-            border-radius: var(--radius-xl);
-            overflow: hidden;
-            transition: all var(--transition-smooth);
-        }
-        .order-card:hover {
-            border-color: var(--border-light);
-            box-shadow: var(--shadow-lg);
-            transform: translateY(-1px);
-        }
-
-        .order-card-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            flex-wrap: wrap;
-            gap: 12px;
-            padding: 16px 20px;
-            border-bottom: 1px solid var(--border);
-            background: var(--bg-secondary);
-        }
-        .order-id-section {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-        .order-id {
-            font-weight: 700;
-            font-size: 0.95rem;
-            color: var(--text-primary);
-            letter-spacing: 0.02em;
-        }
-        .order-date {
-            font-size: 0.8rem;
-            color: var(--text-muted);
-        }
-        .status-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            padding: 6px 14px;
-            border-radius: 20px;
-            font-size: 0.78rem;
-            font-weight: 600;
-            letter-spacing: 0.01em;
-            white-space: nowrap;
-        }
-        .status-badge.processing {
-            background: var(--amber-bg);
-            color: var(--amber);
-            border: 1px solid rgba(245, 158, 11, 0.3);
-        }
-        .status-badge.shipped {
-            background: var(--blue-bg);
-            color: var(--blue);
-            border: 1px solid rgba(59, 130, 246, 0.3);
-        }
-        .status-badge.delivered {
-            background: var(--green-bg);
-            color: var(--green);
-            border: 1px solid rgba(16, 185, 129, 0.3);
-        }
-        .status-badge.returned {
-            background: var(--purple-bg);
-            color: var(--purple);
-            border: 1px solid rgba(139, 92, 246, 0.3);
-        }
-        .status-dot {
-            width: 7px;
-            height: 7px;
-            border-radius: 50%;
-            display: inline-block;
-        }
-        .status-dot.processing {
-            background: var(--amber);
-            animation: pulse-dot 1.5s infinite;
-        }
-        .status-dot.shipped {
-            background: var(--blue);
-            animation: pulse-dot 2s infinite;
-        }
-        .status-dot.delivered {
-            background: var(--green);
-        }
-        .status-dot.returned {
-            background: var(--purple);
-        }
-
-        @keyframes pulse-dot {
-            0%,
-            100% {
-                box-shadow: 0 0 0 0 currentColor;
-            }
-            50% {
-                box-shadow: 0 0 0 8px transparent;
-            }
-        }
-
-        /* Order Body */
-        .order-card-body {
-            padding: 18px 20px;
-            display: flex;
-            gap: 18px;
-            flex-wrap: wrap;
-            align-items: flex-start;
-        }
-        .order-product-img {
-            width: 80px;
-            height: 80px;
-            border-radius: var(--radius);
-            object-fit: cover;
-            background: var(--bg-elevated);
-            flex-shrink: 0;
-            border: 2px solid var(--border);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 2rem;
-            color: var(--text-dim);
-            overflow: hidden;
-        }
-        .order-product-img img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-        }
-        .order-details {
-            flex: 1;
-            min-width: 200px;
-        }
-        .order-product-name {
-            font-weight: 600;
-            font-size: 1rem;
-            color: var(--text-primary);
-            margin-bottom: 3px;
-        }
-        .order-product-meta {
-            font-size: 0.8rem;
-            color: var(--text-muted);
-            margin-bottom: 6px;
-        }
-        .order-product-price {
-            font-weight: 700;
-            font-size: 1.1rem;
-            color: var(--text-primary);
-            letter-spacing: -0.01em;
-        }
-        .order-product-qty {
-            font-size: 0.8rem;
-            color: var(--text-muted);
-            margin-left: 4px;
-            font-weight: 400;
-        }
-
-        /* Tracking Section */
-        .tracking-section {
-            margin-top: 12px;
-            padding: 14px 16px;
-            background: var(--bg-secondary);
-            border-radius: var(--radius);
-            border: 1px solid var(--border);
-        }
-        .tracking-progress {
-            display: flex;
-            align-items: center;
-            gap: 0;
-            margin-bottom: 10px;
-            position: relative;
-        }
-        .tracking-step {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            flex: 1;
-            position: relative;
-            z-index: 1;
-        }
-        .tracking-step .step-dot {
-            width: 28px;
-            height: 28px;
-            border-radius: 50%;
-            background: var(--bg-elevated);
-            border: 2px solid var(--border-light);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 0.7rem;
-            color: var(--text-dim);
-            transition: all var(--transition);
-            z-index: 1;
-        }
-        .tracking-step.completed .step-dot {
-            background: var(--green);
-            border-color: var(--green);
-            color: #fff;
-        }
-        .tracking-step.current .step-dot {
-            background: var(--accent);
-            border-color: var(--accent);
-            color: #fff;
-            box-shadow: 0 0 16px var(--accent-glow);
-            animation: pulse-dot 1.8s infinite;
-        }
-        .tracking-step .step-label {
-            font-size: 0.68rem;
-            color: var(--text-dim);
-            margin-top: 5px;
-            text-align: center;
-            font-weight: 500;
-        }
-        .tracking-step.completed .step-label,
-        .tracking-step.current .step-label {
-            color: var(--text-secondary);
-            font-weight: 600;
-        }
-        .tracking-line {
-            flex: 1;
-            height: 2px;
-            background: var(--border-light);
-            margin: 0 -4px;
-            position: relative;
-            top: -11px;
-            z-index: 0;
-            min-width: 30px;
-        }
-        .tracking-line.completed {
-            background: var(--green);
-        }
-        .tracking-line.partial {
-            background: linear-gradient(90deg, var(--green) 50%, var(--border-light) 50%);
-        }
-        .tracking-link-row {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            font-size: 0.8rem;
-            color: var(--accent);
-            cursor: pointer;
-            font-weight: 500;
-            transition: color var(--transition);
-        }
-        .tracking-link-row:hover {
-            color: #60a5fa;
-            text-decoration: underline;
-        }
-
-        /* Order Actions */
-        .order-actions {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-            margin-top: 14px;
-            padding-top: 12px;
-            border-top: 1px solid var(--border);
-        }
-
-        /* Modal Overlay */
-        .modal-overlay {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.7);
-            backdrop-filter: blur(6px);
-            -webkit-backdrop-filter: blur(6px);
-            z-index: 1000;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            opacity: 0;
-            pointer-events: none;
-            transition: opacity var(--transition-smooth);
-        }
-        .modal-overlay.active {
-            opacity: 1;
-            pointer-events: all;
-        }
-        .modal {
-            background: var(--bg-card);
-            border: 1px solid var(--border-light);
-            border-radius: var(--radius-xl);
-            padding: 28px 24px;
-            width: 90%;
-            max-width: 560px;
-            max-height: 85vh;
-            overflow-y: auto;
-            box-shadow: var(--shadow-lg);
-            transform: translateY(20px);
-            transition: transform var(--transition-smooth);
-        }
-        .modal-overlay.active .modal {
-            transform: translateY(0);
-        }
-        .modal h3 {
-            font-size: 1.3rem;
-            font-weight: 700;
-            margin-bottom: 6px;
-            letter-spacing: -0.02em;
-        }
-        .modal .modal-subtitle {
-            font-size: 0.85rem;
-            color: var(--text-muted);
-            margin-bottom: 20px;
-        }
-        .modal .form-group {
-            margin-bottom: 16px;
-        }
-        .modal label {
-            display: block;
-            font-size: 0.82rem;
-            font-weight: 600;
-            margin-bottom: 5px;
-            color: var(--text-secondary);
-            letter-spacing: 0.01em;
-        }
-        .modal select,
-        .modal textarea,
-        .modal input[type="text"] {
-            width: 100%;
-            padding: 10px 14px;
-            border-radius: var(--radius-sm);
-            border: 1px solid var(--border-light);
-            background: var(--bg-secondary);
-            color: var(--text-primary);
-            font-family: inherit;
-            font-size: 0.875rem;
-            outline: none;
-            transition: all var(--transition);
-            resize: vertical;
-        }
-        .modal select:focus,
-        .modal textarea:focus,
-        .modal input:focus {
-            border-color: var(--accent);
-            box-shadow: 0 0 0 3px var(--accent-glow);
-        }
-        .modal textarea {
-            min-height: 100px;
-        }
-        .modal-actions {
-            display: flex;
-            gap: 10px;
-            justify-content: flex-end;
-            margin-top: 20px;
-            flex-wrap: wrap;
-        }
-        .modal-close {
-            position: absolute;
-            top: 14px;
-            right: 18px;
-            background: none;
-            border: none;
-            color: var(--text-muted);
-            font-size: 1.3rem;
-            cursor: pointer;
-            transition: color var(--transition);
-        }
-        .modal-close:hover {
-            color: var(--text-primary);
-        }
-
-        /* Toast */
-        .toast {
-            position: fixed;
-            bottom: 30px;
-            right: 30px;
-            background: var(--bg-elevated);
-            border: 1px solid var(--border-light);
-            border-radius: var(--radius);
-            padding: 14px 20px;
-            color: var(--text-primary);
-            font-weight: 500;
-            font-size: 0.875rem;
-            z-index: 2000;
-            box-shadow: var(--shadow-lg);
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            transform: translateY(120px);
-            opacity: 0;
-            transition: all var(--transition-smooth);
-        }
-        .toast.show {
-            transform: translateY(0);
-            opacity: 1;
-        }
-        .toast.success {
-            border-left: 3px solid var(--green);
-        }
-        .toast.error {
-            border-left: 3px solid var(--red);
-        }
-
-        /* Empty state */
-        .empty-state {
-            text-align: center;
-            padding: 60px 20px;
-            color: var(--text-muted);
-        }
-        .empty-state i {
-            font-size: 3.5rem;
-            color: var(--text-dim);
-            margin-bottom: 16px;
-            display: block;
-        }
-        .empty-state h3 {
-            font-size: 1.2rem;
-            color: var(--text-secondary);
-            margin-bottom: 6px;
-        }
-
-        /* Responsive */
-        @media (max-width: 768px) {
-            .orders-page {
-                padding: 16px 12px 40px;
-            }
-            .page-header {
-                flex-direction: column;
-                align-items: flex-start;
-            }
-            .order-card-body {
-                flex-direction: column;
-                align-items: center;
-                text-align: center;
-            }
-            .order-actions {
-                justify-content: center;
-            }
-            .tracking-progress {
-                flex-wrap: wrap;
-                gap: 8px;
-            }
-            .tracking-line {
-                display: none;
-            }
-            .stats-bar {
-                grid-template-columns: repeat(2, 1fr);
-            }
-        }
-    </style>
-</head>
-
-<body>
-    <div class="orders-page">
-        <!-- ========== PAGE HEADER ========== -->
-        <div class="page-header">
-            <div class="page-header-left">
-                <h1>
-                    <i class="fa-solid fa-boxes-stacked"></i> My Orders
-                </h1>
-                <p class="subtitle">Track, manage, and reorder your tech purchases</p>
-            </div>
-            <div class="header-actions">
-                <button class="btn btn-outline btn-sm" onclick="handleExportHistory()">
-                    <i class="fa-solid fa-download"></i> Export History
-                </button>
-                <a href="/products" class="btn btn-primary btn-sm">
-                    <i class="fa-solid fa-store"></i> Continue Shopping
-                </a>
-            </div>
+    <main>
+        <div id="loading-state" class="flex justify-center items-center py-12">
+            <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
         </div>
 
-        <!-- ========== STATS BAR ========== -->
-        <div class="stats-bar" id="statsBar">
-            <div class="stat-card active" data-filter="all" onclick="filterOrders('all', this)">
-                <div class="stat-icon all"><i class="fa-solid fa-receipt"></i></div>
-                <div class="stat-info">
-                    <div class="stat-value">12</div>
-                    <div class="stat-label">All Orders</div>
-                </div>
-            </div>
-            <div class="stat-card" data-filter="processing" onclick="filterOrders('processing', this)">
-                <div class="stat-icon processing"><i class="fa-solid fa-spinner"></i></div>
-                <div class="stat-info">
-                    <div class="stat-value">2</div>
-                    <div class="stat-label">Processing</div>
-                </div>
-            </div>
-            <div class="stat-card" data-filter="shipped" onclick="filterOrders('shipped', this)">
-                <div class="stat-icon shipped"><i class="fa-solid fa-truck-fast"></i></div>
-                <div class="stat-info">
-                    <div class="stat-value">3</div>
-                    <div class="stat-label">Shipped</div>
-                </div>
-            </div>
-            <div class="stat-card" data-filter="delivered" onclick="filterOrders('delivered', this)">
-                <div class="stat-icon delivered"><i class="fa-solid fa-circle-check"></i></div>
-                <div class="stat-info">
-                    <div class="stat-value">6</div>
-                    <div class="stat-label">Delivered</div>
-                </div>
-            </div>
-            <div class="stat-card" data-filter="returned" onclick="filterOrders('returned', this)">
-                <div class="stat-icon returned"><i class="fa-solid fa-rotate-left"></i></div>
-                <div class="stat-info">
-                    <div class="stat-value">1</div>
-                    <div class="stat-label">Returned</div>
-                </div>
-            </div>
+        <div id="error-state" class="hidden bg-red-100 border-l-4 border-red-500 text-red-700 p-4 rounded shadow-sm mb-6" role="alert">
+            <p class="font-bold">Oops!</p>
+            <p id="error-message">Something went wrong while fetching your orders.</p>
         </div>
 
-        <!-- ========== SEARCH & FILTER ROW ========== -->
-        <div class="filter-row">
-            <div class="search-box">
-                <i class="fa-solid fa-magnifying-glass"></i>
-                <input type="text" id="orderSearch" placeholder="Search by order ID or product name..." oninput="searchOrders()">
+        <div id="orders-container" class="space-y-6 hidden">
             </div>
-            <select class="filter-select" id="sortSelect" onchange="sortOrders()">
-                <option value="newest">Sort: Newest First</option>
-                <option value="oldest">Sort: Oldest First</option>
-                <option value="price-high">Sort: Price High to Low</option>
-                <option value="price-low">Sort: Price Low to High</option>
-            </select>
-        </div>
+    </main>
+</div>
 
-        <!-- ========== ORDERS LIST ========== -->
-        <div class="orders-list" id="ordersList">
-            <!-- Order cards will be rendered here by JavaScript -->
-        </div>
 
-        <!-- Empty State (hidden by default) -->
-        <div class="empty-state" id="emptyState" style="display: none;">
-            <i class="fa-solid fa-box-open"></i>
-            <h3>No orders found</h3>
-            <p>Try adjusting your filters or search terms.</p>
-        </div>
-    </div>
 
-    <!-- ========== RETURN / REFUND MODAL ========== -->
-    <div class="modal-overlay" id="returnModalOverlay">
-        <div class="modal" id="returnModal">
-            <button class="modal-close" onclick="closeReturnModal()">&times;</button>
-            <h3><i class="fa-solid fa-rotate-left" style="color: var(--purple); margin-right: 8px;"></i>Return / Refund Request</h3>
-            <p class="modal-subtitle">Fill out the form below to initiate a return or refund for your order.</p>
-            <div class="form-group">
-                <label>Order ID</label>
-                <input type="text" id="returnOrderId" readonly style="background: var(--bg-secondary); color: var(--text-muted);">
-            </div>
-            <div class="form-group">
-                <label>Product</label>
-                <input type="text" id="returnProduct" readonly style="background: var(--bg-secondary); color: var(--text-muted);">
-            </div>
-            <div class="form-group">
-                <label>Request Type *</label>
-                <select id="returnType">
-                    <option value="">Select request type...</option>
-                    <option value="return">Return (Full Refund)</option>
-                    <option value="refund">Refund Only (Damaged/Defective)</option>
-                    <option value="exchange">Exchange</option>
-                </select>
-            </div>
-            <div class="form-group">
-                <label>Reason *</label>
-                <select id="returnReason">
-                    <option value="">Select reason...</option>
-                    <option value="defective">Product Defective</option>
-                    <option value="not-as-described">Not As Described</option>
-                    <option value="wrong-item">Wrong Item Received</option>
-                    <option value="no-longer-needed">No Longer Needed</option>
-                    <option value="arrived-damaged">Arrived Damaged</option>
-                    <option value="other">Other</option>
-                </select>
-            </div>
-            <div class="form-group">
-                <label>Additional Details</label>
-                <textarea id="returnDetails" placeholder="Please describe the issue..."></textarea>
-            </div>
-            <div class="modal-actions">
-                <button class="btn btn-outline btn-sm" onclick="closeReturnModal()">Cancel</button>
-                <button class="btn btn-primary btn-sm" onclick="submitReturnRequest()">
-                    <i class="fa-solid fa-paper-plane"></i> Submit Request
-                </button>
-            </div>
-        </div>
-    </div>
 
-    <!-- ========== TOAST NOTIFICATION ========== -->
-    <div class="toast" id="toast">
-        <i class="fa-solid fa-circle-check" id="toastIcon"></i>
-        <span id="toastMessage"></span>
-    </div>
 
-    <script>
-        // ==================== SAMPLE ORDER DATA ====================
-        const ordersData = [{
-            id: 'ORD-2026-08921',
-            date: '2026-07-18',
-            status: 'processing',
-            product: 'QuantumCore RTX 5090 Graphics Card',
-            productIcon: 'fa-microchip',
-            productImg: 'https://images.unsplash.com/photo-1591488320449-011701bb6704?w=200&h=200&fit=crop',
-            price: 2499.99,
-            qty: 1,
-            tracking: {
-                number: 'TRK-US-928374651',
-                url: 'https://track.carrier.com/TRK-US-928374651',
-                steps: [
-                    { label: 'Ordered', completed: true, current: false },
-                    { label: 'Processing', completed: true, current: true },
-                    { label: 'Shipped', completed: false, current: false },
-                    { label: 'Delivered', completed: false, current: false }
-                ]
-            },
-            invoiceUrl: '/invoices/ORD-2026-08921.pdf',
-            eligibleForReturn: true
-        }, {
-            id: 'ORD-2026-08763',
-            date: '2026-07-14',
-            status: 'shipped',
-            product: 'HyperX Cloud III Wireless Headset',
-            productIcon: 'fa-headphones',
-            productImg: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=200&h=200&fit=crop',
-            price: 149.99,
-            qty: 2,
-            tracking: {
-                number: 'TRK-US-827361540',
-                url: 'https://track.carrier.com/TRK-US-827361540',
-                steps: [
-                    { label: 'Ordered', completed: true, current: false },
-                    { label: 'Processing', completed: true, current: false },
-                    { label: 'Shipped', completed: true, current: true },
-                    { label: 'Delivered', completed: false, current: false }
-                ]
-            },
-            invoiceUrl: '/invoices/ORD-2026-08763.pdf',
-            eligibleForReturn: true
-        }, {
-            id: 'ORD-2026-08412',
-            date: '2026-07-02',
-            status: 'delivered',
-            product: 'Samsung 990 Pro 2TB NVMe SSD',
-            productIcon: 'fa-hard-drive',
-            productImg: 'https://images.unsplash.com/photo-1597872200969-2b65d56bd16b?w=200&h=200&fit=crop',
-            price: 179.99,
-            qty: 1,
-            tracking: {
-                number: 'TRK-US-726351809',
-                url: 'https://track.carrier.com/TRK-US-726351809',
-                steps: [
-                    { label: 'Ordered', completed: true, current: false },
-                    { label: 'Processing', completed: true, current: false },
-                    { label: 'Shipped', completed: true, current: false },
-                    { label: 'Delivered', completed: true, current: true }
-                ]
-            },
-            invoiceUrl: '/invoices/ORD-2026-08412.pdf',
-            eligibleForReturn: true
-        }, {
-            id: 'ORD-2026-08105',
-            date: '2026-06-25',
-            status: 'delivered',
-            product: 'Mechanical RGB Gaming Keyboard K95',
-            productIcon: 'fa-keyboard',
-            productImg: 'https://images.unsplash.com/photo-1587829741301-dc798b83add3?w=200&h=200&fit=crop',
-            price: 199.99,
-            qty: 1,
-            tracking: {
-                number: 'TRK-US-615283047',
-                url: 'https://track.carrier.com/TRK-US-615283047',
-                steps: [
-                    { label: 'Ordered', completed: true, current: false },
-                    { label: 'Processing', completed: true, current: false },
-                    { label: 'Shipped', completed: true, current: false },
-                    { label: 'Delivered', completed: true, current: true }
-                ]
-            },
-            invoiceUrl: '/invoices/ORD-2026-08105.pdf',
-            eligibleForReturn: false
-        }, {
-            id: 'ORD-2026-07892',
-            date: '2026-06-10',
-            status: 'returned',
-            product: 'Logitech MX Master 3S Mouse',
-            productIcon: 'fa-computer-mouse',
-            productImg: 'https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?w=200&h=200&fit=crop',
-            price: 99.99,
-            qty: 1,
-            tracking: {
-                number: 'TRK-US-504928176',
-                url: 'https://track.carrier.com/TRK-US-504928176',
-                steps: [
-                    { label: 'Ordered', completed: true, current: false },
-                    { label: 'Delivered', completed: true, current: false },
-                    { label: 'Returned', completed: true, current: true },
-                    { label: 'Refunded', completed: false, current: false }
-                ]
-            },
-            invoiceUrl: '/invoices/ORD-2026-07892.pdf',
-            eligibleForReturn: false
-        }, {
-            id: 'ORD-2026-07541',
-            date: '2026-05-28',
-            status: 'delivered',
-            product: '27" 4K OLED Gaming Monitor',
-            productIcon: 'fa-desktop',
-            productImg: 'https://images.unsplash.com/photo-1527443224154-c4a3942d3acf?w=200&h=200&fit=crop',
-            price: 899.99,
-            qty: 1,
-            tracking: {
-                number: 'TRK-US-392817460',
-                url: 'https://track.carrier.com/TRK-US-392817460',
-                steps: [
-                    { label: 'Ordered', completed: true, current: false },
-                    { label: 'Processing', completed: true, current: false },
-                    { label: 'Shipped', completed: true, current: false },
-                    { label: 'Delivered', completed: true, current: true }
-                ]
-            },
-            invoiceUrl: '/invoices/ORD-2026-07541.pdf',
-            eligibleForReturn: false
-        }, {
-            id: 'ORD-2026-07218',
-            date: '2026-05-15',
-            status: 'delivered',
-            product: 'USB-C Docking Station Pro',
-            productIcon: 'fa-plug',
-            productImg: 'https://images.unsplash.com/photo-1586282391129-76a6df230234?w=200&h=200&fit=crop',
-            price: 129.99,
-            qty: 1,
-            tracking: {
-                number: 'TRK-US-281635042',
-                url: 'https://track.carrier.com/TRK-US-281635042',
-                steps: [
-                    { label: 'Ordered', completed: true, current: false },
-                    { label: 'Processing', completed: true, current: false },
-                    { label: 'Shipped', completed: true, current: false },
-                    { label: 'Delivered', completed: true, current: true }
-                ]
-            },
-            invoiceUrl: '/invoices/ORD-2026-07218.pdf',
-            eligibleForReturn: true
-        }, {
-            id: 'ORD-2026-06987',
-            date: '2026-04-30',
-            status: 'delivered',
-            product: 'Wireless Charging Pad 3-in-1',
-            productIcon: 'fa-charging-station',
-            productImg: 'https://images.unsplash.com/photo-1586816879360-004f5b0c51e5?w=200&h=200&fit=crop',
-            price: 49.99,
-            qty: 3,
-            tracking: {
-                number: 'TRK-US-170928365',
-                url: 'https://track.carrier.com/TRK-US-170928365',
-                steps: [
-                    { label: 'Ordered', completed: true, current: false },
-                    { label: 'Processing', completed: true, current: false },
-                    { label: 'Shipped', completed: true, current: false },
-                    { label: 'Delivered', completed: true, current: true }
-                ]
-            },
-            invoiceUrl: '/invoices/ORD-2026-06987.pdf',
-            eligibleForReturn: false
-        }, {
-            id: 'ORD-2026-06534',
-            date: '2026-04-12',
-            status: 'shipped',
-            product: 'Ergonomic Office Chair Pro',
-            productIcon: 'fa-chair',
-            productImg: 'https://images.unsplash.com/photo-1592078615290-033ee584e267?w=200&h=200&fit=crop',
-            price: 599.99,
-            qty: 1,
-            tracking: {
-                number: 'TRK-US-059182734',
-                url: 'https://track.carrier.com/TRK-US-059182734',
-                steps: [
-                    { label: 'Ordered', completed: true, current: false },
-                    { label: 'Processing', completed: true, current: false },
-                    { label: 'Shipped', completed: true, current: true },
-                    { label: 'Delivered', completed: false, current: false }
-                ]
-            },
-            invoiceUrl: '/invoices/ORD-2026-06534.pdf',
-            eligibleForReturn: true
-        }, {
-            id: 'ORD-2026-06102',
-            date: '2026-03-28',
-            status: 'processing',
-            product: 'Streaming Webcam 4K Ultra HD',
-            productIcon: 'fa-camera',
-            productImg: 'https://images.unsplash.com/photo-1587826080692-f439cd0b70da?w=200&h=200&fit=crop',
-            price: 159.99,
-            qty: 1,
-            tracking: {
-                number: null,
-                url: null,
-                steps: [
-                    { label: 'Ordered', completed: true, current: false },
-                    { label: 'Processing', completed: true, current: true },
-                    { label: 'Shipped', completed: false, current: false },
-                    { label: 'Delivered', completed: false, current: false }
-                ]
-            },
-            invoiceUrl: '/invoices/ORD-2026-06102.pdf',
-            eligibleForReturn: true
-        }, {
-            id: 'ORD-2026-05876',
-            date: '2026-03-10',
-            status: 'delivered',
-            product: 'Mechanical Numpad RGB',
-            productIcon: 'fa-calculator',
-            productImg: 'https://images.unsplash.com/photo-1618384887929-16ec33fab9ef?w=200&h=200&fit=crop',
-            price: 39.99,
-            qty: 1,
-            tracking: {
-                number: 'TRK-US-948273610',
-                url: 'https://track.carrier.com/TRK-US-948273610',
-                steps: [
-                    { label: 'Ordered', completed: true, current: false },
-                    { label: 'Processing', completed: true, current: false },
-                    { label: 'Shipped', completed: true, current: false },
-                    { label: 'Delivered', completed: true, current: true }
-                ]
-            },
-            invoiceUrl: '/invoices/ORD-2026-05876.pdf',
-            eligibleForReturn: false
-        }, {
-            id: 'ORD-2026-05432',
-            date: '2026-02-20',
-            status: 'shipped',
-            product: 'Thunderbolt 4 Cable 2m',
-            productIcon: 'fa-cable',
-            productImg: '',
-            price: 29.99,
-            qty: 4,
-            tracking: {
-                number: 'TRK-US-837261504',
-                url: 'https://track.carrier.com/TRK-US-837261504',
-                steps: [
-                    { label: 'Ordered', completed: true, current: false },
-                    { label: 'Processing', completed: true, current: false },
-                    { label: 'Shipped', completed: true, current: true },
-                    { label: 'Delivered', completed: false, current: false }
-                ]
-            },
-            invoiceUrl: '/invoices/ORD-2026-05432.pdf',
-            eligibleForReturn: true
-        }];
+<script>
+    const API_BASE = '';
+    const PREFIX_CACHE_KEY = 'auth_header_prefix';
 
-        let currentFilter = 'all';
-        let filteredOrders = [...ordersData];
+    document.addEventListener('DOMContentLoaded', fetchOrders);
 
-        // ==================== RENDER ORDERS ====================
+    // ==================== AUTH HELPERS ====================
+    function getStoredTokens() {
+        const raw = localStorage.getItem('auth_tokens');
+        if (raw) { try { return JSON.parse(raw); } catch (e) {} }
+        const legacyAccess = localStorage.getItem('access_token');
+        return legacyAccess ? { access: legacyAccess } : null;
+    }
+
+    async function refreshAccessToken(refreshToken) {
+        try {
+            const res = await fetch(`${API_BASE}/api/auth/jwt/refresh/`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ refresh: refreshToken })
+            });
+            if (res.ok) {
+                const data = await res.json();
+                const tokens = getStoredTokens() || {};
+                tokens.access = data.access;
+                localStorage.setItem('auth_tokens', JSON.stringify(tokens));
+                return data.access;
+            }
+        } catch (e) { console.warn('Token refresh failed:', e); }
+        return null;
+    }
+
+    async function fetchWithAuth(url, options = {}) {
+        let tokens = getStoredTokens();
+        if (!tokens || !tokens.access) {
+            return { ok: false, status: 401, json: async () => ({ detail: 'Not authenticated.' }) };
+        }
+
+        const makeReq = (token, prefix) => fetch(url, {
+            ...options,
+            headers: {
+                'Authorization': `${prefix} ${token}`,
+                'Content-Type': 'application/json',
+                ...(options.headers || {})
+            }
+        });
+
+        const cachedPrefix = localStorage.getItem(PREFIX_CACHE_KEY);
+        const firstPrefix = cachedPrefix === 'JWT' ? 'JWT' : 'Bearer';
+        const secondPrefix = firstPrefix === 'Bearer' ? 'JWT' : 'Bearer';
+
+        let response = await makeReq(tokens.access, firstPrefix);
+        let workingPrefix = firstPrefix;
+
+        if (response.status === 401) {
+            response = await makeReq(tokens.access, secondPrefix);
+            workingPrefix = secondPrefix;
+        }
+
+        if (response.status === 401 && tokens.refresh) {
+            const newAccess = await refreshAccessToken(tokens.refresh);
+            if (newAccess) {
+                response = await makeReq(newAccess, firstPrefix);
+                workingPrefix = firstPrefix;
+                if (response.status === 401) {
+                    response = await makeReq(newAccess, secondPrefix);
+                    workingPrefix = secondPrefix;
+                }
+            }
+        }
+
+        if (response.ok) {
+            localStorage.setItem(PREFIX_CACHE_KEY, workingPrefix);
+        }
+
+        return response;
+    }
+
+    // ==================== FETCH ORDERS ====================
+    async function fetchOrders() {
+        const container = document.getElementById('orders-container');
+        const loading = document.getElementById('loading-state');
+        const errorState = document.getElementById('error-state');
+        const errorMessage = document.getElementById('error-message');
+
+        function showError(msg) {
+            loading.classList.add('hidden');
+            errorState.classList.remove('hidden');
+            errorMessage.textContent = msg;
+        }
+
+        if (!getStoredTokens()) {
+            showError("You are not logged in. Please log in to see your orders.");
+            return;
+        }
+
+        try {
+            const response = await fetchWithAuth(`${API_BASE}/api/orders/`, { method: 'GET' });
+
+            if (!response.ok) {
+                const body = await response.json().catch(() => ({}));
+                throw new Error(`HTTP ${response.status}: ${body.detail || 'no detail'}`);
+            }
+
+            const data = await response.json();
+            const orders = Array.isArray(data) ? data : (data.results || []);
+            renderOrders(orders);
+
+        } catch (error) {
+            console.error('Failed to load orders:', error);
+            showError("Could not load your orders. Please check your connection and try again.");
+        }
+
         function renderOrders(orders) {
-            const container = document.getElementById('ordersList');
-            const emptyState = document.getElementById('emptyState');
+            loading.classList.add('hidden');
+            container.classList.remove('hidden');
 
             if (orders.length === 0) {
-                container.innerHTML = '';
-                emptyState.style.display = 'block';
+                container.innerHTML = `<p class="text-gray-500 text-center py-8">You haven't placed any orders yet.</p>`;
                 return;
             }
-            emptyState.style.display = 'none';
 
-            container.innerHTML = orders.map(order => {
-                const statusClass = order.status;
-                const statusLabel = order.status.charAt(0).toUpperCase() + order.status.slice(1);
-                const trackingHtml = buildTrackingHtml(order);
-                const productImgHtml = order.productImg ?
-                    `<img src="${order.productImg}" alt="${order.product}" onerror="this.style.display='none'; this.parentElement.innerHTML='<i class=\'fa-solid ${order.productIcon}\'></i>';">` :
-                    `<i class="fa-solid ${order.productIcon}"></i>`;
+            let html = '';
 
-                const returnBtnHtml = order.eligibleForReturn ?
-                    `<button class="btn btn-outline btn-xs" onclick="openReturnModal('${order.id}', '${order.product.replace(/'/g, "\\'")}')" title="Request Return/Refund">
-                            <i class="fa-solid fa-rotate-left"></i> Return
-                        </button>` :
-                    '';
+            orders.forEach(order => {
+                const orderDate = new Date(order.date_ordered).toLocaleDateString('en-US', {
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
 
-                return `
-                    <div class="order-card" data-status="${order.status}" data-order-id="${order.id}" data-date="${order.date}" data-price="${order.price}">
-                        <!-- Card Header -->
-                        <div class="order-card-header">
-                            <div class="order-id-section">
-                                <span class="order-id">#${order.id}</span>
-                                <span class="order-date"><i class="fa-regular fa-calendar"></i> ${formatDate(order.date)}</span>
+                const itemsCount = order.items.reduce((sum, oi) => sum + oi.quantity, 0);
+
+                let itemsHtml = '';
+                order.items.forEach(orderItem => {
+                    // Use price_at_time — the price actually paid — never today's live product price.
+                    const unitPrice = parseFloat(orderItem.price_at_time) || 0;
+                    const lineTotal = unitPrice * orderItem.quantity;
+                    const categoryName = orderItem.item.category_detail?.name || '';
+
+                    itemsHtml += `
+                        <div class="flex justify-between items-center py-3 border-b border-gray-100 last:border-0">
+                            <div>
+                                <p class="font-medium text-gray-800">${orderItem.item.title}</p>
+                                <p class="text-sm text-gray-500">${categoryName ? categoryName + ' • ' : ''}Qty: ${orderItem.quantity}</p>
                             </div>
-                            <span class="status-badge ${statusClass}">
-                                <span class="status-dot ${statusClass}"></span> ${statusLabel}
-                            </span>
-                        </div>
-                        <!-- Card Body -->
-                        <div class="order-card-body">
-                            <div class="order-product-img">${productImgHtml}</div>
-                            <div class="order-details">
-                                <div class="order-product-name">${order.product}</div>
-                                <div class="order-product-meta">Qty: ${order.qty} &middot; SKU: ${order.id}-SKU</div>
-                                <div class="order-product-price">$${order.price.toFixed(2)} <span class="order-product-qty">${order.qty > 1 ? `($${(order.price / order.qty).toFixed(2)} each)` : ''}</span></div>
-                                ${trackingHtml}
+                            <div class="font-medium text-gray-700">
+                                $${lineTotal.toFixed(2)}
                             </div>
                         </div>
-                        <!-- Actions -->
-                        <div style="padding: 0 20px 16px;">
-                            <div class="order-actions">
-                                <button class="btn btn-primary btn-xs buy-again-btn" onclick="buyAgain('${order.id}', '${order.product.replace(/'/g, "\\'")}', ${order.price})">
-                                    <i class="fa-solid fa-cart-plus"></i> Buy It Again
-                                </button>
-                                <a href="${order.invoiceUrl}" class="btn btn-outline btn-xs" download title="Download Invoice">
-                                    <i class="fa-solid fa-file-invoice"></i> Invoice
-                                </a>
-                                ${order.tracking.number ? `
-                                <a href="${order.tracking.url}" target="_blank" rel="noopener" class="btn btn-outline btn-xs tracking-link-btn">
-                                    <i class="fa-solid fa-location-dot"></i> Track
-                                </a>` : ''}
-                                ${returnBtnHtml}
-                                <button class="btn btn-ghost btn-xs" onclick="viewOrderDetails('${order.id}')" title="View Details">
-                                    <i class="fa-solid fa-ellipsis"></i>
-                                </button>
+                    `;
+                });
+
+                html += `
+                    <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+                        <div class="bg-gray-50 px-6 py-4 border-b border-gray-200 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4">
+                            <div>
+                                <p class="text-sm font-semibold text-gray-500 uppercase tracking-wider">Order #${order.id}</p>
+                                <p class="text-sm text-gray-600 mt-1">${orderDate}</p>
+                                <p class="text-xs text-gray-500 mt-1 capitalize">${order.status.replace(/_/g, ' ')}</p>
                             </div>
+                            <div class="text-right">
+                                <p class="text-sm text-gray-500">Total (${itemsCount} items)</p>
+                                <p class="text-xl font-bold text-blue-600">$${parseFloat(order.total_price).toFixed(2)}</p>
+                            </div>
+                        </div>
+                        <div class="px-6 py-2">
+                            ${itemsHtml}
                         </div>
                     </div>
                 `;
-            }).join('');
-        }
-
-        function buildTrackingHtml(order) {
-            const steps = order.tracking.steps;
-            if (!steps || steps.length === 0) return '';
-            let html = '<div class="tracking-section">';
-            html += '<div class="tracking-progress">';
-            steps.forEach((step, i) => {
-                let stepClass = '';
-                if (step.current) stepClass = 'current';
-                else if (step.completed && !step.current) stepClass = 'completed';
-                html += `
-                    <div class="tracking-step ${stepClass}">
-                        <div class="step-dot">${step.completed ? '<i class="fa-solid fa-check"></i>' : (i + 1)}</div>
-                        <span class="step-label">${step.label}</span>
-                    </div>`;
-                if (i < steps.length - 1) {
-                    let lineClass = '';
-                    if (step.completed && steps[i + 1].completed) lineClass = 'completed';
-                    else if (step.completed && steps[i + 1].current) lineClass = 'partial';
-                    html += `<div class="tracking-line ${lineClass}"></div>`;
-                }
             });
-            html += '</div>';
-            if (order.tracking.number) {
-                html += `
-                <div class="tracking-link-row" onclick="window.open('${order.tracking.url}', '_blank')">
-                    <i class="fa-solid fa-truck"></i> Tracking #${order.tracking.number}
-                    <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:0.7rem;"></i>
-                </div>`;
-            }
-            html += '</div>';
-            return html;
+
+            container.innerHTML = html;
         }
+    }
+</script>
 
-        function formatDate(dateStr) {
-            const date = new Date(dateStr);
-            return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-        }
 
-        // ==================== FILTERING ====================
-        function filterOrders(filter, statCardEl) {
-            currentFilter = filter;
-            // Update active stat card
-            document.querySelectorAll('.stat-card').forEach(c => c.classList.remove('active'));
-            if (statCardEl) statCardEl.classList.add('active');
-            applyFilters();
-        }
 
-        function searchOrders() {
-            applyFilters();
-        }
-
-        function sortOrders() {
-            applyFilters();
-        }
-
-        function applyFilters() {
-            const searchTerm = document.getElementById('orderSearch').value.toLowerCase().trim();
-            const sortBy = document.getElementById('sortSelect').value;
-
-            let result = [...ordersData];
-
-            // Filter by status
-            if (currentFilter !== 'all') {
-                result = result.filter(o => o.status === currentFilter);
-            }
-
-            // Search
-            if (searchTerm) {
-                result = result.filter(o =>
-                    o.id.toLowerCase().includes(searchTerm) ||
-                    o.product.toLowerCase().includes(searchTerm)
-                );
-            }
-
-            // Sort
-            switch (sortBy) {
-                case 'oldest':
-                    result.sort((a, b) => new Date(a.date) - new Date(b.date));
-                    break;
-                case 'price-high':
-                    result.sort((a, b) => b.price - a.price);
-                    break;
-                case 'price-low':
-                    result.sort((a, b) => a.price - b.price);
-                    break;
-                case 'newest':
-                default:
-                    result.sort((a, b) => new Date(b.date) - new Date(a.date));
-                    break;
-            }
-
-            filteredOrders = result;
-            renderOrders(result);
-        }
-
-        // ==================== BUY IT AGAIN ====================
-        function buyAgain(orderId, productName, price) {
-            // Simulate adding to cart
-            showToast('success',
-                `<strong>${productName}</strong> added to cart! <span style="color:var(--text-muted);">$${price.toFixed(2)}</span>`);
-            // In production: dispatch cart event or make API call
-            console.log(`Buy Again: ${orderId} - ${productName}`);
-        }
-
-        // ==================== RETURN / REFUND MODAL ====================
-        function openReturnModal(orderId, productName) {
-            document.getElementById('returnOrderId').value = orderId;
-            document.getElementById('returnProduct').value = productName;
-            document.getElementById('returnModalOverlay').classList.add('active');
-            document.body.style.overflow = 'hidden';
-        }
-
-        function closeReturnModal() {
-            document.getElementById('returnModalOverlay').classList.remove('active');
-            document.body.style.overflow = '';
-            // Reset form
-            document.getElementById('returnType').value = '';
-            document.getElementById('returnReason').value = '';
-            document.getElementById('returnDetails').value = '';
-        }
-
-        function submitReturnRequest() {
-            const orderId = document.getElementById('returnOrderId').value;
-            const returnType = document.getElementById('returnType').value;
-            const returnReason = document.getElementById('returnReason').value;
-
-            if (!returnType || !returnReason) {
-                showToast('error', 'Please fill in all required fields.');
-                return;
-            }
-
-            // Simulate submission
-            closeReturnModal();
-            showToast('success',
-                `<i class="fa-solid fa-circle-check"></i> Return request for <strong>#${orderId}</strong> submitted successfully! We'll email you within 24 hours.`
-            );
-            console.log('Return Request:', { orderId, returnType, returnReason, details: document.getElementById(
-                    'returnDetails').value });
-        }
-
-        // Close modal on overlay click
-        document.getElementById('returnModalOverlay').addEventListener('click', function(e) {
-            if (e.target === this) closeReturnModal();
-        });
-
-        // Close modal on Escape key
-        document.addEventListener('keydown', function(e) {
-            if (e.key === 'Escape') closeReturnModal();
-        });
-
-        // ==================== TOAST ====================
-        function showToast(type, message) {
-            const toast = document.getElementById('toast');
-            const toastIcon = document.getElementById('toastIcon');
-            const toastMessage = document.getElementById('toastMessage');
-            toast.className = 'toast ' + type;
-            toastIcon.className = type === 'success' ? 'fa-solid fa-circle-check' : 'fa-solid fa-circle-exclamation';
-            toastMessage.innerHTML = message;
-            toast.classList.add('show');
-            clearTimeout(toast._timeout);
-            toast._timeout = setTimeout(() => {
-                toast.classList.remove('show');
-            }, 3500);
-        }
-
-        // ==================== MISC ====================
-        function viewOrderDetails(orderId) {
-            showToast('success', `Viewing full details for <strong>#${orderId}</strong>...`);
-            console.log(`Navigate to order detail: ${orderId}`);
-        }
-
-        function handleExportHistory() {
-            showToast('success', '<i class="fa-solid fa-file-csv"></i> Order history exported! Check your downloads.');
-            console.log('Export order history as CSV');
-        }
-
-        // ==================== INITIAL RENDER ====================
-        document.addEventListener('DOMContentLoaded', () => {
-            renderOrders(filteredOrders);
-        });
-    </script>
-</body>
 
 {% endblock %}
