@@ -97,7 +97,7 @@
     <div class="app-container">
         <div class="app-header">
             <h1>📦 Product Catalog Manager</h1>
-            <p>Manage categories and products with live filtering</p>
+            <p>Manage categories, brands, and products with live filtering</p>
             <div id="tokenStatus" style="margin-top:8px;"></div>
         </div>
 
@@ -120,6 +120,15 @@
                                 <label>Description</label>
                                 <textarea id="catDesc" placeholder="Short description..."></textarea>
                             </div>
+                            <div class="form-group full-width">
+                                <label>Category Image</label>
+                                <input type="file" id="catImage" accept="image/*" onchange="previewImage(this, 'cat')">
+                                <div id="catImagePreviewContainer" style="margin-top:8px; display:none; position:relative; width:fit-content;">
+                                    <img id="catPreviewImg" style="max-width:100%; max-height:150px; border-radius:8px; object-fit:cover;">
+                                    <button type="button" onclick="removeImage('cat')" style="position:absolute; top:-10px; right:-10px; background:#ef4444; color:white; border:none; border-radius:50%; width:24px; height:24px; cursor:pointer; font-weight:bold; display:flex; align-items:center; justify-content:center;">✕</button>
+                                </div>
+                                <input type="hidden" id="catRemoveImageFlag" value="false">
+                            </div>
                         </div>
                         <div style="margin-top:16px;">
                             <button type="submit" class="btn btn-primary" id="catSubmitBtn">Create Category</button>
@@ -127,7 +136,7 @@
                     </form>
                 </div>
 
-                <!-- 2. Brand Form (NEW) -->
+                <!-- 2. Brand Form -->
                 <div class="section" style="margin-bottom: 0;">
                     <div class="section-title">🏢 Create Brand</div>
                     <form id="brandForm">
@@ -139,6 +148,15 @@
                             <div class="form-group full-width">
                                 <label>Description</label>
                                 <textarea id="brandDesc" placeholder="Short description..."></textarea>
+                            </div>
+                            <div class="form-group full-width">
+                                <label>Brand Logo / Image</label>
+                                <input type="file" id="brandImage" accept="image/*" onchange="previewImage(this, 'brand')">
+                                <div id="brandImagePreviewContainer" style="margin-top:8px; display:none; position:relative; width:fit-content;">
+                                    <img id="brandPreviewImg" style="max-width:100%; max-height:150px; border-radius:8px; object-fit:cover;">
+                                    <button type="button" onclick="removeImage('brand')" style="position:absolute; top:-10px; right:-10px; background:#ef4444; color:white; border:none; border-radius:50%; width:24px; height:24px; cursor:pointer; font-weight:bold; display:flex; align-items:center; justify-content:center;">✕</button>
+                                </div>
+                                <input type="hidden" id="brandRemoveImageFlag" value="false">
                             </div>
                         </div>
                         <div style="margin-top:16px;">
@@ -162,7 +180,6 @@
                             </select>
                         </div>
                         
-                        <!-- BRAND DROPDOWN (NOW A DYNAMIC SELECT) -->
                         <div class="form-group">
                             <label>Brand *</label>
                             <select id="prodBrand" required>
@@ -172,7 +189,6 @@
 
                         <div class="form-group"><label>Title *</label><input type="text" id="prodTitle" placeholder="Product name" required></div>
                         <div class="form-group"><label>SKU *</label><input type="text" id="prodSku" placeholder="Unique SKU: [CATEGORY]-[MODEL]-[STORAGE]-[COLOR]" required></div>
-                        <!-- FIXED: correct IDs and no template literal -->
                         <div class="form-group"><label>Price *</label><input type="number" id="prodPrice" step="0.01" min="0" placeholder="0.00" required></div>
                         <div class="form-group"><label>Buy Price</label><input type="number" id="prodBuyPrice" step="0.01" min="0" placeholder="0.00"></div>
                         <div class="form-group" style="display:flex; flex-direction:row; gap:16px; align-items:center;">
@@ -211,11 +227,12 @@
             </div>
         </div>
 
-        <!-- BROWSE SECTION (FILTER BAR WITH STATUS DROPDOWN) -->
+        <!-- BROWSE SECTION -->
         <div class="section">
             <div class="tabs">
                 <button class="tab-btn active" onclick="switchTab('products')" id="tab-products">📦 All Products</button>
                 <button class="tab-btn" onclick="switchTab('categories')" id="tab-categories">🏷️ All Categories</button>
+                <button class="tab-btn" onclick="switchTab('brands')" id="tab-brands">🏢 All Brands</button>
             </div>
 
             <!-- Products Panel -->
@@ -225,7 +242,6 @@
                     <select id="filterCategory" onchange="applyFilters()">
                         <option value="">All Categories</option>
                     </select>
-                    <!-- NEW: Brand Filter -->
                     <select id="filterBrand" onchange="applyFilters()">
                         <option value="">All Brands</option>
                     </select>
@@ -237,13 +253,11 @@
                         <option value="-price">Price: High to Low</option>
                         <option value="title">Name: A-Z</option>
                     </select>
-                    <!-- NEW STATUS FILTER -->
                     <select id="filterStatus" onchange="applyFilters()">
                         <option value="">All Statuses</option>
                         <option value="true">Active Only</option>
                         <option value="false">Inactive Only</option>
                     </select>
-                    <!-- NEW: Has Discount Filter -->
                     <select id="filterHasDiscount" onchange="applyFilters()">
                         <option value="">All Discounts</option>
                         <option value="true">Has Discount</option>
@@ -266,7 +280,7 @@
                 </div>
             </div>
 
-            <!-- Categories Panel (unchanged) -->
+            <!-- Categories Panel -->
             <div id="panel-categories" class="hidden">
                 <div class="filter-bar">
                     <input type="text" id="filterCatName" placeholder="🔍 Filter by name..." oninput="filterCategories()">
@@ -284,6 +298,24 @@
                     <p>No categories found.</p>
                 </div>
             </div>
+            
+            <!-- Brands Panel -->
+            <div id="panel-brands" class="hidden">
+                <div class="filter-bar">
+                    <input type="text" id="filterBrandName" placeholder="🔍 Filter by name..." oninput="filterBrands()">
+                    <select id="filterBrandSort" onchange="filterBrands()">
+                        <option value="name-asc">Name: A-Z</option>
+                        <option value="name-desc">Name: Z-A</option>
+                    </select>
+                    <button class="btn btn-secondary btn-sm" onclick="refreshData()">🔄 Refresh</button>
+                </div>
+                <div id="brandsList" class="card-grid" style="grid-template-columns: 1fr;"></div>
+                <div id="brandsEmpty" class="empty-state hidden">
+                    <div>📭</div>
+                    <p>No brands found.</p>
+                </div>
+            </div>
+
         </div>
 
         <div class="toast-container" id="toastContainer"></div>
@@ -425,7 +457,7 @@
 
         // ===================== STATE =====================
         let allCategories = [];
-        let allBrands = [];           // holds all brands
+        let allBrands = [];           
         let allProducts = [];
         let currentProductMeta = { count: null, next: null, previous: null };
         let currentProductPage = 1;
@@ -452,6 +484,7 @@
                 const data = await apiGet('/api/brands/');
                 allBrands = Array.isArray(data) ? data : (data.results || data.data || []);
                 populateBrandDropdowns();
+                renderBrands();
             } catch (e) {
                 toast('Failed to load brands', 'error');
                 console.error(e);
@@ -475,7 +508,6 @@
             if (filterBrand) filterBrand.innerHTML = filterOptions;
         }
 
-        // Brand creation form handler
         document.getElementById('brandForm')?.addEventListener('submit', async (e) => {
             e.preventDefault();
             const btn = document.getElementById('brandSubmitBtn');
@@ -484,13 +516,20 @@
             btn.disabled = true;
 
             try {
-                await apiPost('/api/brands/', {
-                    name: document.getElementById('brandName').value.trim(),
-                    description: document.getElementById('brandDesc').value.trim() || undefined
-                });
+                const formData = new FormData();
+                formData.append('name', document.getElementById('brandName').value.trim());
+                const brandDesc = document.getElementById('brandDesc').value.trim();
+                if (brandDesc) formData.append('description', brandDesc);
+                const imageFile = document.getElementById('brandImage').files[0];
+                if (imageFile) formData.append('logo', imageFile);
+
+                await apiPost('/api/brands/', formData);
                 toast('Brand created!', 'success');
                 document.getElementById('brandForm').reset();
-                loadBrands();  // reload to populate dropdown
+                document.getElementById('brandImagePreviewContainer').style.display = 'none';
+                document.getElementById('brandPreviewImg').src = '';
+                document.getElementById('brandRemoveImageFlag').value = 'false';
+                loadBrands(); 
             } catch (err) {
                 toast(formatApiError(err) || 'Failed to create brand', 'error');
             } finally {
@@ -499,7 +538,7 @@
             }
         });
 
-        // Fetch products with optional query string for server-side filtering
+        // ===================== PRODUCT FETCHING =====================
         async function fetchFilteredProducts(queryString = '', page = 1) {
             try {
                 const url = `/api/products/${queryString ? '?' + queryString : ''}`;
@@ -657,7 +696,7 @@
                 img.src = e.target.result;
                 container.style.display = 'block';
                 if (removeFlag) removeFlag.value = 'false';
-                if (prefix === 'edit' && typeof editState !== 'undefined' && editState.currentData) {
+                if ((prefix === 'edit' || prefix === 'editCat' || prefix === 'editBrand') && typeof editState !== 'undefined' && editState.currentData) {
                     editState.currentData.newImage = file;
                     if (typeof checkEditDirty === 'function') checkEditDirty();
                 }
@@ -674,7 +713,7 @@
             if (img) img.src = '';
             if (container) container.style.display = 'none';
             if (removeFlag) removeFlag.value = 'true';
-            if (prefix === 'edit' && typeof editState !== 'undefined' && editState.currentData) {
+            if ((prefix === 'edit' || prefix === 'editCat' || prefix === 'editBrand') && typeof editState !== 'undefined' && editState.currentData) {
                 editState.currentData.newImage = null;
                 if (typeof checkEditDirty === 'function') checkEditDirty();
             }
@@ -759,9 +798,12 @@
             empty.classList.add('hidden');
             list.innerHTML = filtered.map(c => `
           <div class="category-card" onclick="openEditModal('category', ${c.id})">
-            <div>
-              <div class="cat-name">${escapeHtml(c.name)}</div>
-              <div class="cat-desc">${escapeHtml(c.description || 'No description')} — <strong>Slug:</strong> ${escapeHtml(c.slug || '—')}</div>
+            <div style="display:flex; align-items:center; gap:12px;">
+              ${c.image ? `<img src="${escapeHtml(c.image)}" style="width:48px; height:48px; border-radius:8px; object-fit:cover; flex-shrink:0;" onerror="this.style.display='none'">` : ''}
+              <div>
+                <div class="cat-name">${escapeHtml(c.name)}</div>
+                <div class="cat-desc">${escapeHtml(c.description || 'No description')} — <strong>Slug:</strong> ${escapeHtml(c.slug || '—')}</div>
+              </div>
             </div>
             <div style="text-align:right;">
               <div style="font-size:22px; font-weight:700; color:#e94560;">${c.total_products !== undefined ? c.total_products : '?'}</div>
@@ -783,8 +825,46 @@
             if (sort === 'products-asc') result.sort((a,b) => (a.total_products||0) - (b.total_products||0));
             return result;
         }
-
         function filterCategories() { renderCategories(); }
+        
+        // ===================== RENDER BRANDS =====================
+        function renderBrands() {
+            const list = document.getElementById('brandsList');
+            const empty = document.getElementById('brandsEmpty');
+            if (!list || !empty) return;
+            const filtered = getFilteredBrands();
+            if (filtered.length === 0) {
+                list.innerHTML = '';
+                empty.classList.remove('hidden');
+                return;
+            }
+            empty.classList.add('hidden');
+            list.innerHTML = filtered.map(b => `
+              <div class="category-card" onclick="openEditModal('brand', ${b.id})">
+                <div style="display:flex; align-items:center; gap:12px;">
+                  ${b.image ? `<img src="${escapeHtml(b.image)}" style="width:48px; height:48px; border-radius:8px; object-fit:cover; flex-shrink:0;" onerror="this.style.display='none'">` : ''}
+                  <div>
+                    <div class="cat-name">${escapeHtml(b.name)}</div>
+                    <div class="cat-desc">${escapeHtml(b.description || 'No description')}</div>
+                  </div>
+                </div>
+                <div style="text-align:right;">
+                  <button class="btn btn-sm" style="background:#fee2e2; color:#991b1b; margin-top:8px; border:none; cursor:pointer;" onclick="event.stopPropagation(); deleteBrand(${b.id})">🗑️ Delete</button>
+                </div>
+              </div>
+            `).join('');
+        }
+
+        function getFilteredBrands() {
+            let result = [...allBrands];
+            const name = document.getElementById('filterBrandName')?.value.toLowerCase() || '';
+            const sort = document.getElementById('filterBrandSort')?.value || '';
+            if (name) result = result.filter(b => (b.name || '').toLowerCase().includes(name));
+            if (sort === 'name-asc') result.sort((a,b) => (a.name||'').localeCompare(b.name||''));
+            if (sort === 'name-desc') result.sort((a,b) => (b.name||'').localeCompare(a.name||''));
+            return result;
+        }
+        function filterBrands() { renderBrands(); }
 
         // ===================== DELETE FUNCTIONS =====================
         async function deleteProduct(id, slug) {
@@ -793,7 +873,7 @@
                 const res = await fetchWithAuth(`/api/products/${slug}/`, { method: 'DELETE' });
                 if (!res.ok) throw new Error('Delete failed');
                 toast('Product deleted', 'success');
-                reloadProducts(currentProductPage); // refresh current product page
+                reloadProducts(currentProductPage);
             } catch (e) {
                 toast('Failed to delete product', 'error');
                 console.error(e);
@@ -813,6 +893,19 @@
             }
         }
 
+        async function deleteBrand(id) {
+            if (!confirm('Are you sure you want to delete this brand?')) return;
+            try {
+                const res = await fetchWithAuth(`/api/brands/${id}/`, { method: 'DELETE' });
+                if (!res.ok) throw new Error('Delete failed');
+                toast('Brand deleted', 'success');
+                refreshData();
+            } catch (e) {
+                toast('Failed to delete brand', 'error');
+                console.error(e);
+            }
+        }
+
         // ===================== TABS =====================
         function switchTab(tab) {
             currentTab = tab;
@@ -820,6 +913,7 @@
             document.getElementById('tab-' + tab)?.classList.add('active');
             document.getElementById('panel-products')?.classList.toggle('hidden', tab !== 'products');
             document.getElementById('panel-categories')?.classList.toggle('hidden', tab !== 'categories');
+            document.getElementById('panel-brands')?.classList.toggle('hidden', tab !== 'brands');
         }
 
         // ===================== CATEGORY FORM =====================
@@ -830,12 +924,19 @@
             btn.innerHTML = '<span class="loading-spinner"></span> Creating...';
             btn.disabled = true;
             try {
-                await apiPost('/api/categories/', {
-                    name: document.getElementById('catName').value.trim(),
-                    description: document.getElementById('catDesc').value.trim() || undefined
-                });
+                const formData = new FormData();
+                formData.append('name', document.getElementById('catName').value.trim());
+                const catDesc = document.getElementById('catDesc').value.trim();
+                if (catDesc) formData.append('description', catDesc);
+                const imageFile = document.getElementById('catImage').files[0];
+                if (imageFile) formData.append('image', imageFile);
+
+                await apiPost('/api/categories/', formData);
                 toast('Category created!', 'success');
                 e.target.reset();
+                document.getElementById('catImagePreviewContainer').style.display = 'none';
+                document.getElementById('catPreviewImg').src = '';
+                document.getElementById('catRemoveImageFlag').value = 'false';
                 await loadCategories();
             } catch (err) {
                 toast(formatApiError(err) || 'Failed to create category', 'error');
@@ -845,7 +946,7 @@
             }
         });
 
-        // ===================== PRODUCT FORM (FormData) =====================
+        // ===================== PRODUCT FORM =====================
         function normalizeSpecifications(specs) {
             if (!specs || typeof specs !== 'object' || Array.isArray(specs)) return {};
             return specs;
@@ -944,7 +1045,7 @@
         let editState = {
             type: null,
             id: null,
-            slug: null,               // <-- added slug
+            slug: null,
             originalData: {},
             currentData: { newImage: null },
             isDirty: false
@@ -963,7 +1064,7 @@
                 editState.originalData = JSON.parse(JSON.stringify(item));
                 editState.currentData = JSON.parse(JSON.stringify(item));
                 editState.currentData.newImage = null;
-                editState.slug = item.slug;   // <-- store slug for API
+                editState.slug = item.slug; 
                 renderProductEditForm(item);
                 document.getElementById('editModalTitle').textContent = `Edit Product: ${item.title}`;
             } else if (type === 'category') {
@@ -971,8 +1072,17 @@
                 if (!item) return;
                 editState.originalData = JSON.parse(JSON.stringify(item));
                 editState.currentData = JSON.parse(JSON.stringify(item));
+                editState.currentData.newImage = null;
                 renderCategoryEditForm(item);
                 document.getElementById('editModalTitle').textContent = `Edit Category: ${item.name}`;
+            } else if (type === 'brand') {
+                item = allBrands.find(b => b.id === itemId);
+                if (!item) return;
+                editState.originalData = JSON.parse(JSON.stringify(item));
+                editState.currentData = JSON.parse(JSON.stringify(item));
+                editState.currentData.newImage = null;
+                renderBrandEditForm(item);
+                document.getElementById('editModalTitle').textContent = `Edit Brand: ${item.name}`;
             }
             document.getElementById('editModal').classList.remove('hidden');
         }
@@ -986,7 +1096,6 @@
             editState = { type: null, id: null, slug: null, originalData: {}, currentData: {}, isDirty: false };
         }
 
-        // ========== renderProductEditForm with brand dropdown and Buy Price ==========
         function renderProductEditForm(product) {
             const hasExistingDiscount = product.discount_price && parseFloat(product.discount_price) < parseFloat(product.price);
             const form = document.getElementById('editForm');
@@ -1042,6 +1151,15 @@
         <div class="form-grid">
           <div class="form-group"><label>Name *</label><input type="text" id="editCatName" value="${escapeHtml(category.name)}" data-original="${escapeHtml(category.name)}"></div>
           <div class="form-group full-width"><label>Description</label><textarea id="editCatDesc" data-original="${escapeHtml(category.description || '')}">${escapeHtml(category.description || '')}</textarea></div>
+          <div class="form-group full-width">
+            <label>Category Image</label>
+            <input type="file" id="editCatImage" accept="image/*" onchange="previewImage(this, 'editCat')">
+            <div id="editCatImagePreviewContainer" style="margin-top:8px; display:${category.image ? 'block' : 'none'}; position:relative; width:fit-content;">
+              <img id="editCatPreviewImg" src="${category.image ? escapeHtml(category.image) : ''}" style="max-width:100%; max-height:150px; border-radius:8px; object-fit:cover;" onerror="this.style.display='none'">
+              <button type="button" onclick="removeImage('editCat')" style="position:absolute; top:-10px; right:-10px; background:#ef4444; color:white; border:none; border-radius:50%; width:24px; height:24px; cursor:pointer; font-weight:bold; display:flex; align-items:center; justify-content:center;">✕</button>
+            </div>
+            <input type="hidden" id="editCatRemoveImageFlag" value="false">
+          </div>
         </div>
         <div style="margin-top:20px; display:flex; gap:12px;">
           <button type="submit" class="btn btn-success" id="editSubmitBtn">Save Changes</button>
@@ -1051,12 +1169,37 @@
             attachEditFormListeners('category');
         }
 
+        function renderBrandEditForm(brand) {
+            const form = document.getElementById('editForm');
+            form.innerHTML = `
+        <div class="form-grid">
+          <div class="form-group"><label>Name *</label><input type="text" id="editBrandName" value="${escapeHtml(brand.name)}" data-original="${escapeHtml(brand.name)}"></div>
+          <div class="form-group full-width"><label>Description</label><textarea id="editBrandDesc" data-original="${escapeHtml(brand.description || '')}">${escapeHtml(brand.description || '')}</textarea></div>
+          <div class="form-group full-width">
+            <label>Brand Logo / Image</label>
+            <input type="file" id="editBrandImage" accept="image/*" onchange="previewImage(this, 'editBrand')">
+            <div id="editBrandImagePreviewContainer" style="margin-top:8px; display:${brand.image ? 'block' : 'none'}; position:relative; width:fit-content;">
+              <img id="editBrandPreviewImg" src="${brand.image ? escapeHtml(brand.image) : ''}" style="max-width:100%; max-height:150px; border-radius:8px; object-fit:cover;" onerror="this.style.display='none'">
+              <button type="button" onclick="removeImage('editBrand')" style="position:absolute; top:-10px; right:-10px; background:#ef4444; color:white; border:none; border-radius:50%; width:24px; height:24px; cursor:pointer; font-weight:bold; display:flex; align-items:center; justify-content:center;">✕</button>
+            </div>
+            <input type="hidden" id="editBrandRemoveImageFlag" value="false">
+          </div>
+        </div>
+        <div style="margin-top:20px; display:flex; gap:12px;">
+          <button type="submit" class="btn btn-success" id="editSubmitBtn">Save Changes</button>
+          <button type="button" class="btn btn-secondary" onclick="closeEditModal()">Cancel</button>
+        </div>
+      `;
+            attachEditFormListeners('brand');
+        }
+
         function checkEditDirty() {
             const form = document.getElementById('editForm');
             const indicator = document.getElementById('changeIndicator');
             const submitBtn = document.getElementById('editSubmitBtn');
             if (!form || !indicator || !submitBtn) return;
             let hasChanges = false;
+            
             if (editState.type === 'product') {
                 const inputs = form.querySelectorAll('input[data-original], select[data-original], textarea[data-original]');
                 inputs.forEach(input => {
@@ -1084,7 +1227,21 @@
                     let originalVal = input.getAttribute('data-original');
                     if (currentVal !== originalVal) hasChanges = true;
                 });
+                if (editState.currentData.newImage !== null && editState.currentData.newImage !== undefined) hasChanges = true;
+                const removeFlag = document.getElementById('editCatRemoveImageFlag');
+                if (removeFlag && removeFlag.value === 'true') hasChanges = true;
+            } else if (editState.type === 'brand') {
+                const inputs = form.querySelectorAll('input[data-original], textarea[data-original]');
+                inputs.forEach(input => {
+                    let currentVal = input.value;
+                    let originalVal = input.getAttribute('data-original');
+                    if (currentVal !== originalVal) hasChanges = true;
+                });
+                if (editState.currentData.newImage !== null && editState.currentData.newImage !== undefined) hasChanges = true;
+                const removeFlag = document.getElementById('editBrandRemoveImageFlag');
+                if (removeFlag && removeFlag.value === 'true') hasChanges = true;
             }
+            
             editState.isDirty = hasChanges;
             indicator.classList.toggle('show', hasChanges);
             submitBtn.disabled = !hasChanges;
@@ -1111,7 +1268,6 @@
             checkEditDirty();
         }
 
-        // ========== submitEditForm: uses slug-based endpoint ==========
         async function submitEditForm(event) {
             event.preventDefault();
             if (editState.type === 'product') {
@@ -1161,19 +1317,47 @@
                     } else if (removeFlag === 'true') {
                         formData.append('image', '');
                     }
-
-                    // Use the stored slug
+                    
                     await apiPatch(`/api/products/${editState.slug}/`, formData);
+                    
                 } else if (editState.type === 'category') {
-                    const payload = {
-                        name: document.getElementById('editCatName').value.trim(),
-                        description: document.getElementById('editCatDesc').value.trim() || undefined
-                    };
-                    await apiPatch(`/api/categories/${editState.id}/`, payload);
+                    const formData = new FormData();
+                    formData.append('name', document.getElementById('editCatName').value.trim());
+                    const editCatDesc = document.getElementById('editCatDesc').value.trim();
+                    formData.append('description', editCatDesc || '');
+
+                    const imageFile = document.getElementById('editCatImage').files[0];
+                    const removeFlag = document.getElementById('editCatRemoveImageFlag').value;
+                    if (imageFile) {
+                        formData.append('image', imageFile);
+                    } else if (removeFlag === 'true') {
+                        formData.append('image', '');
+                    }
+
+                    await apiPatch(`/api/categories/${editState.id}/`, formData);
+                    
+                } else if (editState.type === 'brand') {
+                    const formData = new FormData();
+                    formData.append('name', document.getElementById('editBrandName').value.trim());
+                    const editBrandDesc = document.getElementById('editBrandDesc').value.trim();
+                    formData.append('description', editBrandDesc || '');
+
+                    const imageFile = document.getElementById('editBrandImage').files[0];
+                    const removeFlag = document.getElementById('editBrandRemoveImageFlag').value;
+                    if (imageFile) {
+                        formData.append('logo', imageFile);
+                    } else if (removeFlag === 'true') {
+                        formData.append('logo', '');
+                    }
+
+                    await apiPatch(`/api/brands/${editState.id}/`, formData);
                 }
+                
                 toast('Changes saved successfully!', 'success');
                 closeEditModal();
                 await reloadProducts(currentProductPage);
+                await loadCategories();
+                await loadBrands();
             } catch (err) {
                 toast(formatApiError(err) || 'Failed to save changes', 'error');
             } finally {

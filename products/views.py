@@ -5,7 +5,7 @@ from .serializers import CategorySerializer, ProductSerializer, BrandSerializer
 from accounts.permissions import IsManagerOrReadOnly
 from rest_framework.pagination import PageNumberPagination
 from django.views.generic import DetailView
-
+from rest_framework.parsers import MultiPartParser, FormParser
 
 
 class TenPerPagePagination(PageNumberPagination):
@@ -36,6 +36,7 @@ class BrandViewSet(viewsets.ModelViewSet):
     filter_backends = [filters.SearchFilter, filters.OrderingFilter]
     search_fields = ['name']
     ordering_fields = ['name']
+    parser_classes = [MultiPartParser, FormParser]
 
 
 class ProductViewSet(viewsets.ModelViewSet):

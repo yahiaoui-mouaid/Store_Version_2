@@ -8,7 +8,7 @@ class CategorySerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Category
-        fields = ['id', 'name', 'slug', 'description', 'total_products']
+        fields = ['id', 'name', 'slug', 'description', 'image', 'total_products']
         read_only_fields = ['id', 'slug']
 
 

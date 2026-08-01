@@ -23,8 +23,6 @@ def order_confirmation_page(request):
 def stock_manager_page(request):
     return render(request, 'stock_manager.html')
 
-def categories_page(request):
-    return render(request, 'categories.html')
 
 def dashboard_page(request):
     return render(request, 'dashboard.html')

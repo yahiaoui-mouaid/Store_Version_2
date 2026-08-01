@@ -1,10 +1,16 @@
 from django.contrib import admin
-from .models import Category, Product
+from .models import Category, Product, Brand
 
 
 @admin.register(Category)
 class CategoryAdmin(admin.ModelAdmin):
-    list_display = ['name', 'slug', 'description']
+    list_display = ['name', 'slug', 'description', 'image']
+    prepopulated_fields = {'slug': ('name',)}
+    search_fields = ['name']
+
+@admin.register(Brand)
+class BrandAdmin(admin.ModelAdmin):
+    list_display = ['name', 'slug', 'logo']
     prepopulated_fields = {'slug': ('name',)}
     search_fields = ['name']
 

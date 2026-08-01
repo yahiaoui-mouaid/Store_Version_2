@@ -13,7 +13,6 @@ urlpatterns = [
     path('order-confirmation/', views.order_confirmation_page, name='order-confirmation'),
     
     path('myaccount/', views.myaccount_page, name='myaccount'),
-    path('categories/', views.categories_page, name='categories'),
     path('myorders/', views.myorders_page, name='myorders'),
     path('dashboard/', views.dashboard_page, name='dashboard'),
     path('stock/', views.stock_manager_page, name='stock_manager'),

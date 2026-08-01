@@ -7,6 +7,7 @@ class Category(models.Model):
     name = models.CharField(max_length=100, db_index=True)
     slug = models.SlugField(max_length=120, unique=True, null=True, blank=True)
     description = models.TextField(blank=True)
+    image = models.ImageField(upload_to='products_images/', null=True, blank=True)
 
     class Meta:
         verbose_name_plural = "Categories"
