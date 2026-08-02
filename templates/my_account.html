@@ -6,7 +6,37 @@
 <!-- CDN for quick modern styling -->
 <script src="https://cdn.tailwindcss.com"></script>
 
-<div class="min-h-screen bg-slate-950 text-slate-100 font-sans p-6 flex items-center justify-center relative">
+<style>
+  .profile-wrapper {
+    background-color: var(--bg-body) !important;
+    color: var(--text-primary) !important;
+  }
+  .profile-wrapper h1 {
+    color: var(--text-primary) !important;
+  }
+  .profile-wrapper p {
+    color: var(--text-muted) !important;
+  }
+  [data-theme="light"] .bg-slate-950 {
+    background-color: var(--bg-body, #f8fafc) !important;
+  }
+  [data-theme="light"] .bg-slate-900 {
+    background-color: var(--bg-surface, #ffffff) !important;
+    border-color: var(--border-subtle, #e2e8f0) !important;
+    color: var(--text-primary, #0f172a) !important;
+  }
+  [data-theme="light"] .text-white {
+    color: var(--text-primary, #0f172a) !important;
+  }
+  [data-theme="light"] .text-slate-400, [data-theme="light"] .text-slate-300 {
+    color: var(--text-muted, #475569) !important;
+  }
+  [data-theme="light"] .border-slate-800 {
+    border-color: var(--border-subtle, #e2e8f0) !important;
+  }
+</style>
+
+<div class="profile-wrapper min-h-screen bg-slate-950 text-slate-100 font-sans p-6 flex items-center justify-center relative">
   <div class="w-full max-w-3xl">
     
     <!-- Header -->

@@ -6,38 +6,38 @@
 <style>
 
   :root {
-    --color-bg: #090d16;
-    --color-surface: #111827;
-    --color-surface-hover: #1f2937;
-    --color-text: #f9fafb;
-    --color-text-muted: #9ca3af;
-    --color-accent: #06b6d4;
-    --color-accent-light: rgba(6, 182, 212, 0.1);
-    --color-accent-glow: rgba(6, 182, 212, 0.25);
-    --color-sage-light: #131d31;
-    --color-border: #1f293d;
+    --color-bg: var(--bg-body, #f8fafc);
+    --color-surface: var(--bg-surface, #ffffff);
+    --color-surface-hover: var(--bg-hover, #f1f5f9);
+    --color-text: var(--text-primary, #0f172a);
+    --color-text-muted: var(--text-muted, #64748b);
+    --color-accent: var(--accent, #2563eb);
+    --color-accent-light: var(--accent-light, rgba(37, 99, 235, 0.08));
+    --color-accent-glow: var(--accent-glow, rgba(37, 99, 235, 0.15));
+    --color-sage-light: var(--bg-hover, #f1f5f9);
+    --color-border: var(--border-subtle, #e2e8f0);
     --font-serif: 'JetBrains Mono', monospace;
     --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
-    --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.4);
-    --shadow-md: 0 4px 12px -2px rgba(0, 0, 0, 0.5);
-    --shadow-lg: 0 10px 25px -5px rgba(0, 0, 0, 0.6), 0 0 15px var(--color-accent-glow);
-    --radius: 8px;
+    --shadow-sm: var(--shadow-sm);
+    --shadow-md: var(--shadow-md);
+    --shadow-lg: var(--shadow-lg);
+    --radius: var(--radius-md, 12px);
   }
 
-  [data-theme="light"] {
-    --color-bg: #f8fafc;
-    --color-surface: #ffffff;
-    --color-surface-hover: #f1f5f9;
-    --color-text: #0f172a;
-    --color-text-muted: #64748b;
-    --color-accent: #0284c7;
-    --color-accent-light: rgba(2, 132, 199, 0.08);
-    --color-accent-glow: rgba(2, 132, 199, 0.15);
-    --color-sage-light: #f1f5f9;
-    --color-border: #e2e8f0;
-    --shadow-sm: 0 1px 2px 0 rgba(0,0,0,0.05);
-    --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.05);
-    --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.08);
+  [data-theme="dark"] {
+    --color-bg: var(--bg-body, #090d16);
+    --color-surface: var(--bg-surface, #111827);
+    --color-surface-hover: var(--bg-hover, #1f2937);
+    --color-text: var(--text-primary, #ffffff);
+    --color-text-muted: var(--text-muted, #94a3b8);
+    --color-accent: var(--accent, #38bdf8);
+    --color-accent-light: var(--accent-light, rgba(56, 189, 248, 0.1));
+    --color-accent-glow: var(--accent-glow, rgba(56, 189, 248, 0.25));
+    --color-sage-light: var(--bg-hover, #1f2937);
+    --color-border: var(--border-subtle, #1f293d);
+    --shadow-sm: var(--shadow-sm);
+    --shadow-md: var(--shadow-md);
+    --shadow-lg: var(--shadow-lg);
   }
 
   .dashboard-page {

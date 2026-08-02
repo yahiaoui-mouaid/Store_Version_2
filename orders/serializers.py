@@ -58,7 +58,7 @@ class OrderCreateSerializer(serializers.ModelSerializer):
 
         with transaction.atomic():
             cart_items = list(cart.items.select_related("item"))
-            total = sum(ci.quantity * ci.item.price for ci in cart_items)
+            total = sum(ci.quantity * ci.item.get_effective_price() for ci in cart_items)
 
             order = Order.objects.create(user=request.user, total_price=total)
             OrderItem.objects.bulk_create([
@@ -66,7 +66,7 @@ class OrderCreateSerializer(serializers.ModelSerializer):
                     order=order,
                     item=ci.item,
                     quantity=ci.quantity,
-                    price_at_time=ci.item.price,
+                    price_at_time=ci.item.get_effective_price(),
                 )
                 for ci in cart_items
             ])
@@ -85,17 +85,19 @@ class CartItemSerializer(serializers.ModelSerializer):
     item_id = serializers.PrimaryKeyRelatedField(
         queryset=Product.objects.all(), source="item", write_only=True
     )
-    unit_price = serializers.DecimalField(
-        source="item.price", max_digits=10, decimal_places=2, read_only=True
-    )
+    unit_price = serializers.SerializerMethodField()
     subtotal = serializers.SerializerMethodField()
 
     class Meta:
         model = CartItem
         fields = ["id", "item", "item_id", "quantity", "unit_price", "subtotal"]
 
+
+    def get_unit_price(self, obj):
+        return obj.item.get_effective_price()
+
     def get_subtotal(self, obj):
-        return obj.quantity * obj.item.price
+        return obj.quantity * obj.item.get_effective_price()
 
     def validate_quantity(self, value):
         if value < 1:
@@ -128,8 +130,14 @@ class CartSerializer(serializers.ModelSerializer):
         fields = ["id", "user", "items", "total_price"]
         read_only_fields = ["user"]
 
+
     def get_total_price(self, obj):
-        return sum(ci.quantity * ci.item.price for ci in obj.items.select_related("item"))
+        return sum(
+            ci.quantity * ci.item.get_effective_price()
+            for ci in obj.items.select_related("item")
+        )
+
+
 
 
 class DashboardOrderSerializer(serializers.ModelSerializer):

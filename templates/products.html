@@ -13,120 +13,124 @@
         }
 
         body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-            color: #1a1a2e;
-            background: #f8f9fc;
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            color: var(--text-primary);
+            background: var(--bg-body);
             min-height: 100vh;
         }
 
         .app-container {
-            max-width: 1200px;
+            max-width: 1240px;
             margin: 0 auto;
-            padding: 24px;
+            padding: 32px 24px;
         }
 
         .page-header {
             text-align: center;
-            margin-bottom: 32px;
+            margin-bottom: 36px;
         }
 
         .page-header h1 {
-            font-size: 28px;
-            font-weight: 700;
-            color: #16213e;
-            margin-bottom: 4px;
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            margin-bottom: 6px;
+            letter-spacing: -0.02em;
         }
 
         .page-header p {
-            color: #6b7280;
-            font-size: 14px;
+            color: var(--text-muted);
+            font-size: 0.95rem;
         }
 
         .filter-bar {
             display: flex;
-            gap: 12px;
-            margin-bottom: 24px;
+            gap: 14px;
+            margin-bottom: 32px;
             flex-wrap: wrap;
             align-items: center;
-            background: #fff;
-            padding: 16px;
-            border-radius: 12px;
-            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+            background: var(--bg-surface);
+            padding: 20px;
+            border-radius: var(--radius-lg, 16px);
+            border: 1px solid var(--border-subtle);
+            box-shadow: var(--shadow-sm);
         }
 
         .filter-bar input,
         .filter-bar select {
-            padding: 10px 14px;
-            border: 1px solid #d1d5db;
-            border-radius: 8px;
+            padding: 11px 16px;
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md, 12px);
             font-size: 14px;
             min-width: 160px;
-            background: #fff;
-            color: #1a1a2e;
+            background: var(--bg-body);
+            color: var(--text-primary);
+            transition: all var(--transition-speed, 0.25s) ease;
         }
 
         .filter-bar input:focus,
         .filter-bar select:focus {
             outline: none;
-            border-color: #2563eb;
-            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+            border-color: var(--accent);
+            box-shadow: var(--shadow-glow);
         }
 
         .btn {
             padding: 10px 20px;
             border: none;
-            border-radius: 8px;
+            border-radius: var(--radius-md, 12px);
             font-size: 14px;
             font-weight: 600;
             cursor: pointer;
-            transition: all 0.2s;
+            transition: all 0.25s ease;
             display: inline-flex;
             align-items: center;
             gap: 6px;
         }
 
         .btn-outline {
-            background: #fff;
-            color: #2563eb;
-            border: 2px solid #2563eb;
+            background: var(--bg-surface);
+            color: var(--accent);
+            border: 1.5px solid var(--accent);
         }
 
         .btn-outline:hover {
-            background: #eff6ff;
+            background: var(--accent-light);
         }
 
         .product-grid {
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-            gap: 24px;
+            gap: 28px;
         }
 
         .product-card {
-            background: #fff;
-            border-radius: 16px;
+            background: var(--bg-surface);
+            border-radius: var(--radius-lg, 16px);
             padding: 20px;
-            transition: box-shadow 0.3s ease, transform 0.3s ease;
-            border: 1px solid #e5e7eb;
+            transition: box-shadow 0.3s ease, transform 0.3s ease, border-color 0.3s ease;
+            border: 1px solid var(--border-subtle);
             display: flex;
             flex-direction: column;
             position: relative;
             cursor: pointer;
+            box-shadow: var(--shadow-sm);
         }
 
         .product-card:hover {
-            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.1);
+            box-shadow: var(--shadow-lg);
             transform: translateY(-6px);
-            border-color: #d1d5db;
+            border-color: var(--accent);
         }
 
         .featured-badge {
             position: absolute;
-            top: 12px;
-            left: 12px;
-            background: #f39c12;
+            top: 14px;
+            left: 14px;
+            background: var(--warning, #f59e0b);
             color: #fff;
-            padding: 3px 8px;
-            border-radius: 6px;
+            padding: 4px 10px;
+            border-radius: var(--radius-full, 999px);
             font-size: 10px;
             font-weight: 700;
             text-transform: uppercase;
@@ -136,32 +140,32 @@
 
         .product-card .card-img {
             width: 100%;
-            height: 200px;
+            height: 210px;
             object-fit: cover;
-            border-radius: 10px;
+            border-radius: var(--radius-md, 12px);
             margin-bottom: 16px;
-            background: #f3f4f6;
+            background: var(--bg-hover);
         }
 
         .product-card .card-category {
             font-size: 11px;
             font-weight: 700;
-            color: #2563eb;
+            color: var(--accent);
             text-transform: uppercase;
             margin-bottom: 4px;
             letter-spacing: 0.5px;
         }
 
         .product-card .card-title {
-            font-size: 16px;
-            font-weight: 600;
-            color: #16213e;
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--text-primary);
             margin-bottom: 4px;
         }
 
         .product-card .card-brand {
             font-size: 13px;
-            color: #6b7280;
+            color: var(--text-muted);
             margin-bottom: 8px;
         }
 
@@ -173,22 +177,22 @@
         }
 
         .price {
-            font-size: 20px;
-            font-weight: 700;
-            color: #e94560;
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: var(--text-primary);
         }
 
         .old-price {
             font-size: 14px;
-            color: #9ca3af;
+            color: var(--text-muted);
             text-decoration: line-through;
         }
 
         .discount-badge {
-            background: #e94560;
+            background: var(--danger, #ef4444);
             color: #fff;
             padding: 2px 8px;
-            border-radius: 999px;
+            border-radius: var(--radius-full, 999px);
             font-size: 11px;
             font-weight: 700;
         }
@@ -199,8 +203,8 @@
             margin-bottom: 16px;
         }
 
-        .stock-status.in-stock { color: #10b981; }
-        .stock-status.out-of-stock { color: #ef4444; }
+        .stock-status.in-stock { color: var(--success, #10b981); }
+        .stock-status.out-of-stock { color: var(--danger, #ef4444); }
 
         .card-actions {
             margin-top: auto;
@@ -212,11 +216,11 @@
             flex: 1;
             padding: 11px 12px;
             border: none;
-            border-radius: 10px;
+            border-radius: var(--radius-md, 12px);
             font-size: 13px;
             font-weight: 600;
             cursor: pointer;
-            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            transition: all 0.25s ease;
             display: inline-flex;
             align-items: center;
             justify-content: center;
@@ -226,44 +230,59 @@
             letter-spacing: 0.01em;
         }
 
+        /* ---------- Wishlist animation ---------- */
         .btn-wishlist {
-            background: #fff1f2;
-            color: #be123c;
-            border: 1.5px solid #fecdd3;
-            box-shadow: 0 1px 2px rgba(190, 18, 60, 0.04);
+            transition: transform 0.15s ease, background-color 0.2s ease, color 0.2s ease;
+            background: var(--danger-bg, rgba(239, 68, 68, 0.1));
+            color: var(--danger-text, #ef4444);
+            border: 1.5px solid var(--border-subtle);
         }
 
         .btn-wishlist:hover {
-            background: #ffe4e6;
-            border-color: #fb7185;
-            color: #9f1239;
-            box-shadow: 0 4px 12px rgba(190, 18, 60, 0.12);
+            background: rgba(239, 68, 68, 0.2);
             transform: translateY(-1px);
         }
 
+        .btn-wishlist.wishlisted {
+            background-color: #ffe3e8;
+            color: #e0245e;
+            border-color: #e0245e;
+        }
+
+        .btn-wishlist.pop {
+            animation: wishlistPop 0.35s ease;
+        }
+
+        @keyframes wishlistPop {
+            0%   { transform: scale(1); }
+            30%  { transform: scale(1.35); }
+            55%  { transform: scale(0.9); }
+            100% { transform: scale(1); }
+        }
+        /* --------------------------------------- */
+
         .btn-cart {
-            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+            background: var(--accent);
             color: #fff;
-            box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25), 0 1px 2px rgba(0, 0, 0, 0.06);
-            border: 1px solid rgba(255, 255, 255, 0.15);
+            box-shadow: var(--shadow-glow);
+            border: none;
         }
 
         .btn-cart:hover:not(:disabled) {
-            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
-            box-shadow: 0 8px 20px rgba(37, 99, 235, 0.35), 0 2px 4px rgba(0, 0, 0, 0.08);
+            background: var(--accent-hover);
             transform: translateY(-2px);
         }
 
         .btn-cart:disabled {
             opacity: 0.5;
             cursor: not-allowed;
-            background: #9ca3af;
+            background: var(--text-muted);
         }
 
         .empty-state {
             text-align: center;
             padding: 60px 20px;
-            color: #9ca3af;
+            color: var(--text-muted);
             font-size: 16px;
         }
 
@@ -275,17 +294,17 @@
             align-items: center;
             gap: 12px;
             flex-wrap: wrap;
-            margin-top: 24px;
-            padding: 16px 18px;
-            background: #fff;
-            border: 1px solid #e5e7eb;
-            border-radius: 12px;
-            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+            margin-top: 28px;
+            padding: 16px 20px;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg, 16px);
+            box-shadow: var(--shadow-sm);
         }
 
         .pagination-info {
             font-size: 14px;
-            color: #6b7280;
+            color: var(--text-muted);
             font-weight: 500;
         }
 
@@ -296,11 +315,11 @@
         }
 
         .pagination-btn {
-            padding: 9px 14px;
-            border-radius: 8px;
-            border: 1px solid #d1d5db;
-            background: #fff;
-            color: #16213e;
+            padding: 9px 16px;
+            border-radius: var(--radius-md, 12px);
+            border: 1px solid var(--border-subtle);
+            background: var(--bg-body);
+            color: var(--text-primary);
             font-size: 14px;
             font-weight: 600;
             cursor: pointer;
@@ -308,15 +327,15 @@
         }
 
         .pagination-btn:hover:not(:disabled) {
-            border-color: #2563eb;
-            color: #2563eb;
-            background: #eff6ff;
+            border-color: var(--accent);
+            color: var(--accent);
+            background: var(--accent-light);
         }
 
         .pagination-btn.active {
-            background: #2563eb;
+            background: var(--accent);
             color: #fff;
-            border-color: #2563eb;
+            border-color: var(--accent);
         }
 
         .pagination-btn:disabled {
@@ -411,6 +430,10 @@
 
 <div class="toast-container" id="toastContainer"></div>
 
+
+
+
+
 <script>
     // ===================== AUTH & TOKEN HELPERS =====================
     function getStoredTokens() {
@@ -504,6 +527,9 @@
     let totalCount = 0;
     const API_BASE = '';
 
+    // ---------- Wishlist state ----------
+    let currentWishlistId = null;   // will be fetched once on page load
+
     function normalizeProductResponse(data, requestedPage = 1) {
         if (Array.isArray(data)) {
             return {
@@ -562,6 +588,38 @@
         }
     }
 
+    // ---------- Fetch user's wishlist ID ----------
+    async function loadWishlistId() {
+        const tokens = getStoredTokens();
+        if (!tokens || !tokens.access) {
+            currentWishlistId = null;
+            return;
+        }
+        try {
+            // Try a dedicated endpoint first (build one on your backend)
+            // e.g. GET /api/wishlists/me/ returns { id: 42 }
+            const data = await apiGet('/api/wishlists/me/');
+            currentWishlistId = data.id || data?.id || null;
+        } catch (e) {
+            // Fallback: list all wishlists and pick the first one
+            try {
+                const list = await apiGet('/api/wishlists/');
+                const wishlists = Array.isArray(list) ? list : (list.results || list.data || []);
+                if (wishlists.length > 0) {
+                    currentWishlistId = wishlists[0].id;
+                } else {
+                    // No wishlist yet – you could auto-create one here,
+                    // but for now we'll leave it as null and the toggle will show an error.
+                    currentWishlistId = null;
+                    console.warn('No wishlist found for user. Create one manually or auto-create on first add.');
+                }
+            } catch (err) {
+                console.error('Could not determine wishlist ID', err);
+                currentWishlistId = null;
+            }
+        }
+    }
+
     function populateCategoryDropdown() {
         const select = document.getElementById('filterCategory');
         if (!select) return;
@@ -583,8 +641,6 @@
     }
 
     // ===================== READ FILTERS FROM URL =====================
-    // Lets links like /products/?category=3, /products/?brand=5, or
-    // /products/?has_discount=true (from the home page) pre-apply a filter.
     function applyFiltersFromURL() {
         const params = new URLSearchParams(window.location.search);
         const category = params.get('category');
@@ -663,6 +719,7 @@
             const categoryName = p.category_detail?.name || '';
             const brandName = p.brand_name || p.brand || 'Generic';
             const inStock = (p.inventory !== undefined && p.inventory !== null) ? p.inventory > 0 : true;
+            const isWishlisted = p.is_wishlisted || false;   // rely on API flag if available, else false
 
             return `
                 <div class="product-card" onclick="goToProductDetail('${escapeHtml(p.slug)}')">
@@ -686,7 +743,11 @@
                     </div>
 
                     <div class="card-actions">
-                        <button class="btn-wishlist" onclick="addToWishlist(event, ${p.id})">❤️ Wishlist</button>
+                        <button class="btn-wishlist ${isWishlisted ? 'wishlisted' : ''}"
+                                data-product-id="${p.id}"
+                                onclick="toggleWishlist(event, ${p.id})">
+                            ${isWishlisted ? '❤️ Wishlisted' : '🤍 Wishlist'}
+                        </button>
                         <button class="btn-cart" ${!inStock ? 'disabled' : ''} onclick="addToCart(event, ${p.id})">🛒 Cart</button>
                     </div>
                 </div>
@@ -765,12 +826,63 @@
         fetchFilteredProducts('is_active=true', 1);
     }
 
-    // ===================== DUMMY ACTIONS =====================
-    async function addToWishlist(event, productId) {
+    // ===================== WISHLIST TOGGLE =====================
+    async function toggleWishlist(event, productId) {
         event.stopPropagation();
-        toast('Added to wishlist!', 'success');
+
+        const tokens = getStoredTokens();
+        if (!tokens || !tokens.access) {
+            window.location.href = `/login/?next=${encodeURIComponent(window.location.pathname)}`;
+            return;
+        }
+
+        if (!currentWishlistId) {
+            toast('Could not access your wishlist. Please try reloading the page.', 'error');
+            return;
+        }
+
+        const btn = event.currentTarget;
+        const isWishlisted = btn.classList.contains('wishlisted');
+        const endpoint = isWishlisted ? 'remove_item' : 'add_item';
+
+        // Optimistic UI update
+        btn.disabled = true;
+        btn.classList.remove('pop');
+        void btn.offsetWidth; // force reflow to restart animation
+        btn.classList.add('pop');
+
+        try {
+            const response = await fetchWithAuth(`/api/wishlists/${currentWishlistId}/${endpoint}/`, {
+                method: 'POST',
+                body: JSON.stringify({ 'product_id': productId })
+            });
+
+            await response.json();
+
+            if (isWishlisted) {
+                btn.classList.remove('wishlisted');
+                btn.innerHTML = '🤍 Wishlist';
+                toast('Removed from wishlist', 'info');
+            } else {
+                btn.classList.add('wishlisted');
+                btn.innerHTML = '❤️ Wishlisted';
+                toast('Added to wishlist!', 'success');
+            }
+        } catch (e) {
+            console.error('Wishlist toggle failed:', e);
+            toast('Could not update wishlist.', 'error');
+            // Don't change state on error (UI already flipped optimistically,
+            // but we reset nothing because the button was updated locally.
+            // For consistency, you could revert the button here, but the
+            // toast already informs the user. Usually a full re‑render on
+            // the next page load will fix any mismatch.
+        } finally {
+            btn.disabled = false;
+            setTimeout(() => btn.classList.remove('pop'), 400);
+        }
     }
 
+    // ===================== ADD TO CART =====================
     async function addToCart(event, productId) {
         event.stopPropagation();
 
@@ -788,7 +900,7 @@
         try {
             const response = await fetchWithAuth('/api/cart/items/', {
                 method: 'POST',
-                body: JSON.stringify({ item_id: productId, quantity: 1 })
+                body: JSON.stringify({ 'product_id': productId, quantity: 1 })
             });
 
             await response.json();
@@ -812,8 +924,13 @@
     // ===================== INIT =====================
     showTokenStatus();
     (async function() {
-        await Promise.all([loadCategories(), loadBrands()]);
+        await Promise.all([
+            loadCategories(),
+            loadBrands(),
+            loadWishlistId()      // <-- fetch user's wishlist ID early
+        ]);
         applyFiltersFromURL();
     })();
 </script>
+
 {% endblock %}

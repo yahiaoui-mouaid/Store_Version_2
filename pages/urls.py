@@ -18,6 +18,8 @@ urlpatterns = [
     path('stock/', views.stock_manager_page, name='stock_manager'),
     path('members/', views.members_page, name='members'),
 
+    path('wishlist/', views.wishlist_page, name='wishlist'),
+
 
     path('about/', views.about_page, name='about'),
 

@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from .models import Category, Product, Brand
+from .models import Category, Product, Brand, Product, Wishlist, WishlistItem
 
 
 class CategorySerializer(serializers.ModelSerializer):
@@ -85,4 +85,97 @@ class ProductSerializer(serializers.ModelSerializer):
 
         return attrs
 
+
+class WishlistItemSerializer(serializers.ModelSerializer):
+    """Serializer for individual wishlist items."""
+    product = ProductSerializer(read_only=True)
+    product_id = serializers.IntegerField(write_only=True)
+    item_total = serializers.SerializerMethodField()
+    
+    class Meta:
+        model = WishlistItem
+        fields = ['id', 'product', 'product_id', 'quantity', 'added_at', 'item_total']
+        read_only_fields = ['id', 'added_at']
+    
+    def get_item_total(self, obj):
+        return str(obj.get_item_total())
+    
+    def validate_product_id(self, value):
+        """Check if product exists."""
+        try:
+            Product.objects.get(id=value)
+        except Product.DoesNotExist:
+            raise serializers.ValidationError("Product does not exist.")
+        return value
+
+
+class WishlistSerializer(serializers.ModelSerializer):
+    """Full wishlist serializer with items."""
+    items = WishlistItemSerializer(many=True, read_only=True)
+    user = serializers.StringRelatedField(read_only=True)
+    total_value = serializers.SerializerMethodField()
+    item_count = serializers.SerializerMethodField()
+    
+    class Meta:
+        model = Wishlist
+        fields = ['id', 'user', 'items', 'created_at', 'updated_at', 'total_value', 'item_count']
+        read_only_fields = ['id', 'user', 'created_at', 'updated_at']
+    
+    def get_total_value(self, obj):
+        return str(obj.get_total_wishlist_value())
+    
+    def get_item_count(self, obj):
+        return obj.get_item_count()
+
+
+class WishlistDetailSerializer(serializers.ModelSerializer):
+    """Detailed wishlist serializer with expanded product information."""
+    items = WishlistItemSerializer(many=True, read_only=True)
+    user = serializers.StringRelatedField(read_only=True)
+    total_value = serializers.SerializerMethodField()
+    item_count = serializers.SerializerMethodField()
+    
+    class Meta:
+        model = Wishlist
+        fields = ['id', 'user', 'items', 'created_at', 'updated_at', 'total_value', 'item_count']
+        read_only_fields = ['id', 'user', 'created_at', 'updated_at']
+    
+    def get_total_value(self, obj):
+        return str(obj.get_total_wishlist_value())
+    
+    def get_item_count(self, obj):
+        return obj.get_item_count()
+
+
+class AddToWishlistSerializer(serializers.Serializer):
+    """Serializer for adding items to wishlist."""
+    product_id = serializers.IntegerField()
+    quantity = serializers.IntegerField(default=1, min_value=1)
+    
+    def validate_product_id(self, value):
+        """Check if product exists and is active."""
+        try:
+            product = Product.objects.get(id=value, is_active=True)
+        except Product.DoesNotExist:
+            raise serializers.ValidationError("Product does not exist or is not available.")
+        return value
+    
+    def validate_quantity(self, value):
+        """Validate quantity is positive."""
+        if value < 1:
+            raise serializers.ValidationError("Quantity must be at least 1.")
+        return value
+
+
+class RemoveFromWishlistSerializer(serializers.Serializer):
+    """Serializer for removing items from wishlist."""
+    product_id = serializers.IntegerField()
+    
+    def validate_product_id(self, value):
+        """Check if product exists."""
+        try:
+            Product.objects.get(id=value)
+        except Product.DoesNotExist:
+            raise serializers.ValidationError("Product does not exist.")
+        return value
 

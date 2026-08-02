@@ -9,40 +9,40 @@
     <style>
         /* CSS Variables for seamless light/dark theming */
         :root {
-            --login-bg: #f8fafc;
-            --login-card-bg: #ffffff;
-            --login-text: #1e293b;
-            --login-text-secondary: #64748b;
-            --login-border: #e2e8f0;
-            --login-input-bg: #ffffff;
-            --login-input-focus: #3b82f6;
-            --login-btn-bg: #3b82f6;
-            --login-btn-hover: #2563eb;
+            --login-bg: var(--bg-body, #f8fafc);
+            --login-card-bg: var(--bg-surface, #ffffff);
+            --login-text: var(--text-primary, #0f172a);
+            --login-text-secondary: var(--text-muted, #64748b);
+            --login-border: var(--border-subtle, #e2e8f0);
+            --login-input-bg: var(--bg-body, #ffffff);
+            --login-input-focus: var(--accent, #2563eb);
+            --login-btn-bg: var(--accent, #2563eb);
+            --login-btn-hover: var(--accent-hover, #1d4ed8);
             --login-btn-text: #ffffff;
-            --login-error-bg: #fef2f2;
-            --login-error-border: #fecaca;
-            --login-error-text: #dc2626;
-            --login-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
-            --login-shadow-lg: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+            --login-error-bg: var(--danger-bg, #fef2f2);
+            --login-error-border: var(--border-subtle, #fecaca);
+            --login-error-text: var(--danger-text, #dc2626);
+            --login-shadow: var(--shadow-sm);
+            --login-shadow-lg: var(--shadow-lg);
         }
 
         /* Dark mode overrides - automatically syncs with your base.html theme toggle */
         [data-theme="dark"], .dark, html.dark {
-            --login-bg: #0f172a;
-            --login-card-bg: #1e293b;
-            --login-text: #f1f5f9;
-            --login-text-secondary: #94a3b8;
-            --login-border: #334155;
-            --login-input-bg: #0f172a;
-            --login-input-focus: #60a5fa;
-            --login-btn-bg: #3b82f6;
-            --login-btn-hover: #60a5fa;
+            --login-bg: var(--bg-body, #090d16);
+            --login-card-bg: var(--bg-surface, #111827);
+            --login-text: var(--text-primary, #f8fafc);
+            --login-text-secondary: var(--text-muted, #94a3b8);
+            --login-border: var(--border-subtle, #1f293d);
+            --login-input-bg: var(--bg-body, #090d16);
+            --login-input-focus: var(--accent, #38bdf8);
+            --login-btn-bg: var(--accent, #38bdf8);
+            --login-btn-hover: var(--accent-hover, #0ea5e9);
             --login-btn-text: #ffffff;
-            --login-error-bg: rgba(220, 38, 38, 0.1);
-            --login-error-border: rgba(220, 38, 38, 0.2);
-            --login-error-text: #f87171;
-            --login-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.3), 0 2px 4px -2px rgb(0 0 0 / 0.3);
-            --login-shadow-lg: 0 20px 25px -5px rgb(0 0 0 / 0.5), 0 8px 10px -6px rgb(0 0 0 / 0.5);
+            --login-error-bg: var(--danger-bg, rgba(239, 68, 68, 0.15));
+            --login-error-border: var(--border-subtle, #374151);
+            --login-error-text: var(--danger-text, #f87171);
+            --login-shadow: var(--shadow-sm);
+            --login-shadow-lg: var(--shadow-lg);
         }
 
         .login-page-wrapper {

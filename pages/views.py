@@ -34,6 +34,8 @@ def members_page(request):
 def myorders_page(request):
     return render(request, 'my_orders.html')
 
+def wishlist_page(request):
+    return render(request, 'wishlist.html')
 
 def about_page(request):
     return render(request, 'about.html')

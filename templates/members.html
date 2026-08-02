@@ -2,44 +2,45 @@
 
 {% block content %}
 
-<div class="members-page">
-    <h1>Team Members</h1>
+<div class="members-page" style="max-width: 1240px; margin: 0 auto; padding: 40px 24px 80px;">
+    <h1 style="text-align: center; font-size: 2rem; font-weight: 800; color: var(--text-primary); margin-bottom: 24px;">Team Members</h1>
     <div id="members-container" class="members-grid">
-        <p id="loading-text">Loading members...</p>
+        <p id="loading-text" style="color: var(--text-muted);">Loading members...</p>
     </div>
 </div>
-
-
 
 <style>
     .members-grid {
         display: flex;
         flex-wrap: wrap;
         gap: 1.5rem;
-        padding: 2rem;
+        padding: 1rem 0;
         justify-content: center;
     }
 
     .member-card {
-        background: #fff;
-        border-radius: 12px;
-        padding: 1.5rem;
-        width: 220px;
+        background: var(--bg-surface);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-lg, 16px);
+        padding: 1.75rem 1.5rem;
+        width: 240px;
         text-align: center;
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-        transition: transform 0.25s ease, box-shadow 0.25s ease;
+        box-shadow: var(--shadow-sm);
+        transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+        color: var(--text-primary);
     }
 
     .member-card:hover {
-        transform: translateY(-8px);
-        box-shadow: 0 12px 24px rgba(0, 0, 0, 0.15);
+        transform: translateY(-6px);
+        box-shadow: var(--shadow-lg);
+        border-color: var(--accent);
     }
 
     .member-avatar {
         width: 64px;
         height: 64px;
         border-radius: 50%;
-        background: #4f46e5;
+        background: var(--accent);
         color: #fff;
         display: flex;
         align-items: center;
@@ -47,23 +48,26 @@
         font-size: 1.5rem;
         font-weight: bold;
         margin: 0 auto 1rem;
+        box-shadow: var(--shadow-glow);
     }
 
     .member-role {
         display: inline-block;
         margin-top: 0.5rem;
-        padding: 0.25rem 0.75rem;
-        border-radius: 999px;
+        padding: 0.35rem 0.85rem;
+        border-radius: var(--radius-full, 999px);
         font-size: 0.8rem;
+        font-weight: 600;
         text-transform: capitalize;
-        background: #eef2ff;
-        color: #4f46e5;
+        background: var(--accent-light, rgba(37, 99, 235, 0.1));
+        color: var(--accent);
     }
 
     .error-text {
-        color: #dc2626;
+        color: var(--danger, #ef4444);
         text-align: center;
         width: 100%;
+        font-weight: 600;
     }
 </style>
 

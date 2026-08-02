@@ -5,12 +5,44 @@
 
 <style>
     ::-webkit-scrollbar { width: 8px; }
-    ::-webkit-scrollbar-track { background: #f1f1f1; }
-    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
-    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    ::-webkit-scrollbar-track { background: var(--bg-body, #f1f1f1); }
+    ::-webkit-scrollbar-thumb { background: var(--border-hover, #cbd5e1); border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--accent, #94a3b8); }
+
+    .my-orders-page {
+        color: var(--text-primary);
+        background: var(--bg-body);
+        min-height: 80vh;
+    }
+    .my-orders-page h1 {
+        color: var(--text-primary) !important;
+    }
+    .my-orders-page p {
+        color: var(--text-muted) !important;
+    }
+    [data-theme="dark"] .bg-white {
+        background-color: var(--bg-surface, #111827) !important;
+        border-color: var(--border-subtle, #1f293d) !important;
+        color: var(--text-primary, #f8fafc) !important;
+    }
+    [data-theme="dark"] .text-gray-900 {
+        color: var(--text-primary, #f8fafc) !important;
+    }
+    [data-theme="dark"] .text-gray-700 {
+        color: var(--text-primary, #e2e8f0) !important;
+    }
+    [data-theme="dark"] .text-gray-600, [data-theme="dark"] .text-gray-500 {
+        color: var(--text-muted, #94a3b8) !important;
+    }
+    [data-theme="dark"] .border-gray-200 {
+        border-color: var(--border-subtle, #1f293d) !important;
+    }
+    [data-theme="dark"] .bg-gray-50 {
+        background-color: var(--bg-hover, #1f2937) !important;
+    }
 </style>
 
-<div class="max-w-4xl mx-auto p-4 md:p-8">
+<div class="my-orders-page max-w-4xl mx-auto p-4 md:p-8">
     <header class="mb-8">
         <h1 class="text-3xl font-bold text-gray-900">Order History</h1>
         <p class="text-gray-500 mt-2">Review your past purchases and receipts.</p>

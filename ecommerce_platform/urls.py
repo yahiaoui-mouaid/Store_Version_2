@@ -3,7 +3,7 @@ from django.urls import path, include
 from django.conf import settings
 from django.conf.urls.static import static
 from rest_framework.routers import DefaultRouter
-from products.views import CategoryViewSet, ProductViewSet, BrandViewSet
+from products.views import CategoryViewSet, ProductViewSet, BrandViewSet, WishlistViewSet, WishlistItemViewSet
 
 
 
@@ -11,6 +11,8 @@ router = DefaultRouter()
 router.register(r'categories', CategoryViewSet, basename='category')
 router.register(r'products', ProductViewSet, basename='products')
 router.register(r'brands', BrandViewSet, basename='brands')
+router.register(r'wishlists', WishlistViewSet, basename='wishlist')
+router.register(r'wishlist-items', WishlistItemViewSet, basename='wishlist-item')
 
 
 

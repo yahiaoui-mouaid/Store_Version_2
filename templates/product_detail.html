@@ -1,9 +1,285 @@
 {% extends 'base.html' %}
 
 {% block content %}
-<div class="home-wrap">
+<style>
+    /* Container & Layout */
+    .pdp-wrapper {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 40px 20px;
+    }
+
+    .pdp-card {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 40px;
+        background: var(--bg-surface, #ffffff);
+        border-radius: var(--radius-lg, 16px);
+        border: 1px solid var(--border-subtle, #e5e7eb);
+        padding: 32px;
+        box-shadow: var(--shadow-card, 0 4px 20px rgba(0, 0, 0, 0.05));
+    }
+
+    @media (min-width: 768px) {
+        .pdp-card {
+            grid-template-columns: 1fr 1fr;
+            align-items: start;
+        }
+    }
+
+    /* Product Gallery */
+    .pdp-gallery {
+        position: relative;
+        background: var(--bg-soft, #f9fafb);
+        border-radius: var(--radius-md, 12px);
+        padding: 32px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 380px;
+        border: 1px solid var(--border-subtle, #f3f4f6);
+    }
+
+    .pdp-gallery img {
+        max-width: 100%;
+        max-height: 360px;
+        object-fit: contain;
+        transition: transform 0.3s ease;
+    }
+
+    .pdp-gallery img:hover {
+        transform: scale(1.02);
+    }
+
+    .pdp-badge-featured {
+        position: absolute;
+        top: 16px;
+        left: 16px;
+        background: #f59e0b;
+        color: #ffffff;
+        font-size: 0.75rem;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        padding: 4px 10px;
+        border-radius: 6px;
+        text-transform: uppercase;
+    }
+
+    /* Details Section */
+    .pdp-details {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .pdp-category {
+        font-size: 0.8rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--accent, #2563eb);
+        margin-bottom: 8px;
+    }
+
+    .pdp-title {
+        font-size: 1.85rem;
+        font-weight: 800;
+        color: var(--text-primary, #111827);
+        line-height: 1.25;
+        margin: 0 0 12px 0;
+    }
+
+    .pdp-meta-bar {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 0.875rem;
+        color: var(--text-muted, #6b7280);
+        margin-bottom: 20px;
+        padding-bottom: 16px;
+        border-bottom: 1px solid var(--border-subtle, #f3f4f6);
+    }
+
+    .pdp-sku {
+        font-family: monospace;
+        background: var(--bg-soft, #f3f4f6);
+        padding: 2px 6px;
+        border-radius: 4px;
+    }
+
+    /* Price Section */
+    .pdp-price-wrap {
+        display: flex;
+        align-items: baseline;
+        gap: 12px;
+        margin-bottom: 16px;
+    }
+
+    .pdp-price-current {
+        font-size: 2.25rem;
+        font-weight: 800;
+        color: var(--text-primary, #111827);
+    }
+
+    .pdp-price-original {
+        font-size: 1.25rem;
+        color: var(--text-muted, #9ca3af);
+        text-decoration: line-through;
+    }
+
+    .pdp-discount-tag {
+        background: #ef4444;
+        color: #ffffff;
+        font-size: 0.75rem;
+        font-weight: 700;
+        padding: 3px 8px;
+        border-radius: 4px;
+    }
+
+    /* Stock Status */
+    .pdp-stock-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 0.875rem;
+        font-weight: 600;
+        margin-bottom: 24px;
+        padding: 4px 12px;
+        border-radius: 20px;
+        width: fit-content;
+    }
+
+    .pdp-stock-in {
+        background: #ecfdf5;
+        color: #059669;
+    }
+
+    .pdp-stock-out {
+        background: #fef2f2;
+        color: #dc2626;
+    }
+
+    /* Specifications Grid */
+    .pdp-specs-section {
+        margin-bottom: 24px;
+    }
+
+    .pdp-specs-title {
+        font-size: 0.875rem;
+        font-weight: 700;
+        color: var(--text-primary, #111827);
+        margin-bottom: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+
+    .pdp-specs-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+        gap: 10px;
+    }
+
+    .pdp-spec-card {
+        background: var(--bg-soft, #f9fafb);
+        padding: 10px 12px;
+        border-radius: 8px;
+        border: 1px solid var(--border-subtle, #f3f4f6);
+    }
+
+    .pdp-spec-key {
+        font-size: 0.75rem;
+        color: var(--text-muted, #6b7280);
+        display: block;
+        margin-bottom: 2px;
+    }
+
+    .pdp-spec-val {
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: var(--text-primary, #111827);
+    }
+
+    /* Buttons */
+    .add-cart-btn {
+        width: 100%;
+        padding: 16px 24px;
+        font-size: 1rem;
+        font-weight: 700;
+        border-radius: var(--radius-md, 10px);
+        border: none;
+        background: var(--accent, #2563eb);
+        color: #ffffff;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        transition: all 0.2s ease;
+        box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);
+    }
+
+    .add-cart-btn:hover:not(:disabled) {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 16px rgba(37, 99, 235, 0.3);
+    }
+
+    .add-cart-btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+        box-shadow: none;
+    }
+
+    /* Footer Timestamps */
+    .pdp-timestamps {
+        margin-top: 20px;
+        font-size: 0.75rem;
+        color: var(--text-muted, #9ca3af);
+        border-top: 1px dashed var(--border-subtle, #e5e7eb);
+        padding-top: 12px;
+        display: flex;
+        gap: 16px;
+    }
+
+    /* Skeleton Loading State */
+    .pdp-skeleton-card {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 40px;
+        padding: 32px;
+        background: var(--bg-surface, #ffffff);
+        border-radius: var(--radius-lg, 16px);
+        border: 1px solid var(--border-subtle, #e5e7eb);
+    }
+
+    @media (min-width: 768px) {
+        .pdp-skeleton-card { grid-template-columns: 1fr 1fr; }
+    }
+
+    .skeleton-box {
+        background: linear-gradient(90deg, #f3f4f6 25%, #e5e7eb 50%, #f3f4f6 75%);
+        background-size: 200% 100%;
+        animation: skeleton-loading 1.5s infinite;
+        border-radius: 8px;
+    }
+
+    @keyframes skeleton-loading {
+        0% { background-position: 200% 0; }
+        100% { background-position: -200% 0; }
+    }
+</style>
+
+<div class="pdp-wrapper">
     <div id="product-detail-container">
-        <div class="loading-placeholder">Loading product details...</div>
+        <!-- Skeleton Loading View -->
+        <div class="pdp-skeleton-card">
+            <div class="skeleton-box" style="height: 380px;"></div>
+            <div>
+                <div class="skeleton-box" style="height: 20px; width: 30%; margin-bottom: 12px;"></div>
+                <div class="skeleton-box" style="height: 36px; width: 80%; margin-bottom: 16px;"></div>
+                <div class="skeleton-box" style="height: 24px; width: 50%; margin-bottom: 24px;"></div>
+                <div class="skeleton-box" style="height: 48px; width: 40%; margin-bottom: 24px;"></div>
+                <div class="skeleton-box" style="height: 52px; width: 100%;"></div>
+            </div>
+        </div>
     </div>
 </div>
 
@@ -31,7 +307,7 @@
         return div.innerHTML;
     }
 
-// ─────────────── AUTH HELPERS ───────────────
+    // ─────────────── AUTH HELPERS ───────────────
     function getStoredTokens() {
         const raw = localStorage.getItem('auth_tokens');
         if (raw) { try { return JSON.parse(raw); } catch (e) {} }
@@ -112,7 +388,7 @@
 
         const originalHTML = btn.innerHTML;
         btn.disabled = true;
-        btn.innerHTML = 'Adding…';
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Adding…';
 
         try {
             const response = await fetchWithAuth('/api/cart/items/', {
@@ -125,7 +401,7 @@
                 throw new Error(errorData.detail || 'Could not add item.');
             }
 
-            btn.innerHTML = '<i class="fas fa-check"></i> Added!';
+            btn.innerHTML = '<i class="fas fa-check"></i> Added to Cart!';
         } catch (err) {
             console.error('Add to cart failed:', err.message);
             btn.innerHTML = '<i class="fas fa-times"></i> Failed';
@@ -138,97 +414,92 @@
     }
 
     // ─────────────── PAGE LOGIC ───────────────
-    
-    // Grab the slug passed from your Django view (views.py)
     const productSlug = "{{ product_slug }}";
 
     async function loadSingleProduct() {
         const container = document.getElementById('product-detail-container');
-        
-        // Make the API request using the slug
         const data = await fetchJSON(`/api/products/${productSlug}/`);
-        
+
         if (!data) {
-            container.innerHTML = '<div class="empty-state">Product not found.</div>';
+            container.innerHTML = '<div style="text-align: center; padding: 40px; color: var(--text-muted);">Product not found.</div>';
             return;
         }
 
-        // Format price and discount handling
+        // Format pricing
         const rawPrice = parseFloat(data.price) || 0;
         const discountPrice = data.discount_price ? parseFloat(data.discount_price) : null;
-        
-        let priceHTML = `<span style="font-size: 2rem; font-weight: 700; color: var(--text-primary);">$${rawPrice.toFixed(2)}</span>`;
+
+        let priceHTML = `<span class="pdp-price-current">$${rawPrice.toFixed(2)}</span>`;
         if (data.is_on_sale && discountPrice) {
             priceHTML = `
-                <span style="font-size: 2rem; font-weight: 700; color: var(--accent);">$${discountPrice.toFixed(2)}</span>
-                <span style="font-size: 1.2rem; text-decoration: line-through; color: var(--text-muted); margin-left: 10px;">$${rawPrice.toFixed(2)}</span>
-                <span style="background: #e63946; color: white; font-size: 0.8rem; font-weight: bold; padding: 2px 8px; border-radius: 4px; margin-left: 8px; vertical-align: middle;">${data.discount_percentage}% OFF</span>
+                <span class="pdp-price-current">$${discountPrice.toFixed(2)}</span>
+                <span class="pdp-price-original">$${rawPrice.toFixed(2)}</span>
+                <span class="pdp-discount-tag">${data.discount_percentage}% OFF</span>
             `;
         }
 
-        // Build dynamic specifications list
+        // Build specifications grid
         let specsHTML = '';
         if (data.specifications && Object.keys(data.specifications).length > 0) {
             specsHTML = Object.entries(data.specifications)
-                .map(([key, val]) => `<li style="margin-bottom: 4px;"><strong>${escapeHTML(key)}:</strong> ${escapeHTML(String(val))}</li>`)
+                .map(([key, val]) => `
+                    <div class="pdp-spec-card">
+                        <span class="pdp-spec-key">${escapeHTML(key)}</span>
+                        <span class="pdp-spec-val">${escapeHTML(String(val))}</span>
+                    </div>
+                `)
                 .join('');
         } else {
-            specsHTML = '<li>No detailed specifications listed.</li>';
+            specsHTML = '<div style="color: var(--text-muted); font-size: 0.875rem;">No specifications listed.</div>';
         }
 
         // Format dates
         const createdDate = data.created_at ? new Date(data.created_at).toLocaleDateString() : 'N/A';
         const updatedDate = data.updated_at ? new Date(data.updated_at).toLocaleDateString() : 'N/A';
 
-        // Render the complete product details
+        // Render card
         container.innerHTML = `
-            <div class="section-header">
-                <h2 class="section-title">
-                    <span class="title-accent"></span>
-                    ${escapeHTML(data.title)}
-                </h2>
-            </div>
-            
-            <div style="display: flex; gap: 30px; flex-wrap: wrap; background: var(--bg-surface); padding: 24px; border-radius: var(--radius); border: 1px solid var(--border-subtle); box-shadow: var(--shadow-card);">
-                
-                <div style="flex: 1; min-width: 300px; background: var(--bg-soft); border-radius: var(--radius-sm); padding: 20px; text-align: center; position: relative;">
-                    ${data.is_featured ? `<span style="position: absolute; top: 12px; left: 12px; background: #f39c12; color: white; padding: 4px 8px; border-radius: 4px; font-size: 0.75rem; font-weight: bold;">FEATURED</span>` : ''}
-                    <img src="${escapeHTML(data.image)}" alt="${escapeHTML(data.title)}" style="max-width: 100%; height: auto; object-fit: contain;">
+            <div class="pdp-card">
+                <!-- Gallery Section -->
+                <div class="pdp-gallery">
+                    ${data.is_featured ? `<span class="pdp-badge-featured">Featured</span>` : ''}
+                    <img src="${escapeHTML(data.image)}" alt="${escapeHTML(data.title)}">
                 </div>
-                
-                <div style="flex: 1; min-width: 300px; display: flex; flex-direction: column; justify-content: center;">
-                    <p style="color: var(--accent); font-weight: 600; text-transform: uppercase; font-size: 0.85rem; margin-bottom: 4px;">
-                        ${escapeHTML(data.category_detail?.name || '')}
-                    </p>
-                    <h3 style="font-size: 1.5rem; color: var(--text-primary); margin-bottom: 8px;">${escapeHTML(data.title)}</h3>
-                    <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 16px;">
-                        Brand: <strong>${escapeHTML(data.brand_name || 'N/A')}</strong> | SKU: <span style="font-family: monospace;">${escapeHTML(data.sku)}</span>
-                    </p>
-                    
-                    <div style="margin-bottom: 16px;">
+
+                <!-- Info Section -->
+                <div class="pdp-details">
+                    <span class="pdp-category">${escapeHTML(data.category_detail?.name || 'General')}</span>
+                    <h1 class="pdp-title">${escapeHTML(data.title)}</h1>
+
+                    <div class="pdp-meta-bar">
+                        <span>Brand: <strong>${escapeHTML(data.brand_name || 'N/A')}</strong></span>
+                        <span>•</span>
+                        <span>SKU: <span class="pdp-sku">${escapeHTML(data.sku)}</span></span>
+                    </div>
+
+                    <div class="pdp-price-wrap">
                         ${priceHTML}
                     </div>
 
-                    <div style="margin-bottom: 16px; font-size: 0.9rem;">
-                        <strong>Availability:</strong> 
-                        ${data.inventory > 0 
-                            ? `<span style="color: #2ec4b6; font-weight: bold;">In Stock (${data.inventory} available)</span>` 
-                            : `<span style="color: #e63946; font-weight: bold;">Out of Stock</span>`}
+                    <div class="pdp-stock-badge ${data.inventory > 0 ? 'pdp-stock-in' : 'pdp-stock-out'}">
+                        <i class="fas ${data.inventory > 0 ? 'fa-check-circle' : 'fa-times-circle'}"></i>
+                        ${data.inventory > 0 ? `In Stock (${data.inventory} available)` : 'Out of Stock'}
                     </div>
 
-                    <div style="margin-bottom: 20px; border-top: 1px solid var(--border-subtle); padding-top: 12px;">
-                        <h4 style="font-size: 1rem; margin-bottom: 8px; color: var(--text-primary);">Specifications</h4>
-                        <ul style="padding-left: 20px; font-size: 0.9rem; color: var(--text-muted); margin: 0;">
+                    <div class="pdp-specs-section">
+                        <div class="pdp-specs-title">Technical Specifications</div>
+                        <div class="pdp-specs-grid">
                             ${specsHTML}
-                        </ul>
+                        </div>
                     </div>
 
-                    <button class="add-cart-btn" style="padding: 14px 24px; font-size: 1rem; width: fit-content; background: var(--accent); color: white;" ${data.inventory <= 0 ? 'disabled' : ''} onclick="addToCart(${data.id}, this)">
+                    <button class="add-cart-btn" ${data.inventory <= 0 ? 'disabled' : ''} onclick="addToCart(${data.id}, this)">
                         <i class="fas fa-shopping-cart"></i> Add to Cart
                     </button>
 
-                    <div style="margin-top: 20px; font-size: 0.75rem; color: var(--text-muted); border-top: 1px dashed var(--border-subtle); padding-top: 10px;">
-                        <span>Listed: ${createdDate}</span> | <span>Last Updated: ${updatedDate}</span>
+                    <div class="pdp-timestamps">
+                        <span>Listed: ${createdDate}</span>
+                        <span>Updated: ${updatedDate}</span>
                     </div>
                 </div>
             </div>

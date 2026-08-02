@@ -8,43 +8,43 @@
   @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap');
 
   :root {
-    /* Light Mode Default */
-    --color-bg: #f0f4ff;
-    --color-surface: #ffffff;
-    --color-text: #0a0e1a;
-    --color-text-muted: #6b7fa0;
-    --color-accent: #0066ff;
+    /* Theme integration */
+    --color-bg: var(--bg-body, #f8fafc);
+    --color-surface: var(--bg-surface, #ffffff);
+    --color-text: var(--text-primary, #0f172a);
+    --color-text-muted: var(--text-muted, #64748b);
+    --color-accent: var(--accent, #2563eb);
     --color-accent-secondary: #7c3aed;
-    --color-accent-glow: rgba(0, 102, 255, 0.08);
-    --color-surface-light: #e8edf9;
-    --color-border: #d0d8e8;
-    --font-display: 'Space Grotesk', system-ui, sans-serif;
+    --color-accent-glow: var(--accent-glow, rgba(37, 99, 235, 0.15));
+    --color-surface-light: var(--bg-hover, #f1f5f9);
+    --color-border: var(--border-subtle, #e2e8f0);
+    --font-display: 'Plus Jakarta Sans', system-ui, sans-serif;
     --font-mono: 'JetBrains Mono', monospace;
-    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.08);
-    --shadow-md: 0 4px 20px rgba(0, 0, 0, 0.06);
-    --shadow-lg: 0 20px 60px rgba(0, 0, 0, 0.08);
-    --radius: 12px;
-    --glow-blue: 0 0 40px rgba(0, 102, 255, 0.06);
-    --bg-gradient-start: #e8edf9;
-    --bg-gradient-end: #f0f4ff;
+    --shadow-sm: var(--shadow-sm);
+    --shadow-md: var(--shadow-md);
+    --shadow-lg: var(--shadow-lg);
+    --radius: var(--radius-md, 12px);
+    --glow-blue: var(--shadow-glow);
+    --bg-gradient-start: var(--bg-body);
+    --bg-gradient-end: var(--bg-surface);
   }
 
   [data-theme="dark"] {
-    --color-bg: #0a0e1a;
-    --color-surface: #12182b;
-    --color-text: #e8edf5;
-    --color-text-muted: #6b7fa0;
-    --color-accent: #00d4ff;
-    --color-accent-secondary: #7c3aed;
-    --color-accent-glow: rgba(0, 212, 255, 0.08);
-    --color-surface-light: #1a2340;
-    --color-border: #1e2a4a;
-    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.4);
-    --shadow-md: 0 4px 20px rgba(0, 0, 0, 0.5);
-    --shadow-lg: 0 20px 60px rgba(0, 0, 0, 0.6);
-    --glow-blue: 0 0 40px rgba(0, 212, 255, 0.08);
-    --bg-gradient-start: #0a0e1a;
-    --bg-gradient-end: #12182b;
+    --color-bg: var(--bg-body, #090d16);
+    --color-surface: var(--bg-surface, #111827);
+    --color-text: var(--text-primary, #ffffff);
+    --color-text-muted: var(--text-muted, #94a3b8);
+    --color-accent: var(--accent, #38bdf8);
+    --color-accent-secondary: #a78bfa;
+    --color-accent-glow: var(--accent-glow, rgba(56, 189, 248, 0.25));
+    --color-surface-light: var(--bg-hover, #1f2937);
+    --color-border: var(--border-subtle, #1f293d);
+    --shadow-sm: var(--shadow-sm);
+    --shadow-md: var(--shadow-md);
+    --shadow-lg: var(--shadow-lg);
+    --glow-blue: var(--shadow-glow);
+    --bg-gradient-start: var(--bg-body);
+    --bg-gradient-end: var(--bg-surface);
   }
 
   /* Theme Toggle Button */

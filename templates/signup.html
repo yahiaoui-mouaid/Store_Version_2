@@ -11,43 +11,41 @@
 <style>
     :root {
         /* Light theme (default) */
-        --primary: #6366f1;
-        --primary-hover: #4f46e5;
-        --primary-light: #e0e7ff;
-        --success: #10b981;
-        --success-light: #d1fae5;
-        --error: #ef4444;
-        --error-light: #fee2e2;
-        --bg: #f8fafc;
-        --card-bg: #ffffff;
-        --text: #1e293b;
-        --text-muted: #64748b;
-        --border: #e2e8f0;
-        --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
-        --shadow-lg: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
-        --toast-bg-success: #d1fae5;
-        --toast-text-success: #065f46;
-        --toast-bg-error: #fee2e2;
-        --toast-text-error: #991b1b;
+        --primary: var(--accent, #2563eb);
+        --primary-hover: var(--accent-hover, #1d4ed8);
+        --primary-light: var(--accent-light, rgba(37, 99, 235, 0.1));
+        --success: var(--success, #10b981);
+        --success-light: var(--success-bg, #d1fae5);
+        --error: var(--danger, #ef4444);
+        --error-light: var(--danger-bg, #fee2e2);
+        --bg: var(--bg-body, #f8fafc);
+        --card-bg: var(--bg-surface, #ffffff);
+        --text: var(--text-primary, #0f172a);
+        --text-muted: var(--text-muted, #64748b);
+        --border: var(--border-subtle, #e2e8f0);
+        --shadow: var(--shadow-sm);
+        --shadow-lg: var(--shadow-lg);
+        --toast-bg-success: var(--success-bg, #d1fae5);
+        --toast-text-success: var(--success-text, #065f46);
+        --toast-bg-error: var(--danger-bg, #fee2e2);
+        --toast-text-error: var(--danger-text, #991b1b);
     }
 
-    @media (prefers-color-scheme: dark) {
-        :root {
-            --bg: #0f172a;
-            --card-bg: #1e293b;
-            --text: #f1f5f9;
-            --text-muted: #94a3b8;
-            --border: #334155;
-            --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.5), 0 2px 4px -2px rgb(0 0 0 / 0.4);
-            --shadow-lg: 0 20px 25px -5px rgb(0 0 0 / 0.6), 0 8px 10px -6px rgb(0 0 0 / 0.5);
-            --primary-light: #334155;
-            --success-light: #064e3b;
-            --error-light: #7f1d1d;
-            --toast-bg-success: #064e3b;
-            --toast-text-success: #a7f3d0;
-            --toast-bg-error: #7f1d1d;
-            --toast-text-error: #fca5a5;
-        }
+    [data-theme="dark"] {
+        --bg: var(--bg-body, #090d16);
+        --card-bg: var(--bg-surface, #111827);
+        --text: var(--text-primary, #f8fafc);
+        --text-muted: var(--text-muted, #94a3b8);
+        --border: var(--border-subtle, #1f293d);
+        --shadow: var(--shadow-sm);
+        --shadow-lg: var(--shadow-lg);
+        --primary-light: var(--accent-light, rgba(56, 189, 248, 0.1));
+        --success-light: var(--success-bg, rgba(16, 185, 129, 0.15));
+        --error-light: var(--danger-bg, rgba(239, 68, 68, 0.15));
+        --toast-bg-success: var(--success-bg, rgba(16, 185, 129, 0.15));
+        --toast-text-success: var(--success-text, #34d399);
+        --toast-bg-error: var(--danger-bg, rgba(239, 68, 68, 0.15));
+        --toast-text-error: var(--danger-text, #f87171);
     }
 
     * {
