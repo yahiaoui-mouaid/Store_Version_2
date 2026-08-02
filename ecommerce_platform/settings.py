@@ -111,6 +111,11 @@ CORS_ALLOWED_ORIGINS = [
     "http://localhost:8000",
     "http://localhost:5173",  # Vite default
 ]
+CSRF_TRUSTED_ORIGINS = [
+    "http://localhost:3000",
+    "http://localhost:5173",
+    "https://techvault-c5xs.onrender.com",
+]
 
 CORS_ALLOW_CREDENTIALS = True
 
