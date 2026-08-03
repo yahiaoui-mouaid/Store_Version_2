@@ -1126,7 +1126,7 @@ body {
 
     async function loadProducts() {
         const grid = document.getElementById('productGrid');
-        const data = await fetchJSON('/api/products/?has_discount=true&limit=20');
+        const data = await fetchJSON('/api/products/?limit=16');
         const list = data?.results || data?.products || (Array.isArray(data) ? data : []);
 
         const trending = list.filter(prod => !(prod.has_discount === true || prod.is_on_sale === true)); 
