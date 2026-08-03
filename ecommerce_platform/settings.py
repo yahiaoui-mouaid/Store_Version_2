@@ -35,6 +35,10 @@ INSTALLED_APPS = [
     'rest_framework_simplejwt',
     'djoser',
     'corsheaders',
+
+    "cloudinary_storage",
+    "django.contrib.staticfiles",
+    "cloudinary",
 ]
 
 MIDDLEWARE = [
@@ -213,7 +217,13 @@ TEMPLATES = [
 ]
 
 
+CLOUDINARY_STORAGE = {
+    "CLOUD_NAME": os.environ.get("CLOUDINARY_CLOUD_NAME"),
+    "API_KEY": os.environ.get("CLOUDINARY_API_KEY"),
+    "API_SECRET": os.environ.get("CLOUDINARY_API_SECRET"),
+}
 
+DEFAULT_FILE_STORAGE = "cloudinary_storage.storage.MediaCloudinaryStorage"
 
 AUTH_USER_MODEL = 'accounts.CustomUser'
 
