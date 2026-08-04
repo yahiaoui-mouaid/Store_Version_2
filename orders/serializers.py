@@ -56,11 +56,29 @@ class OrderCreateSerializer(serializers.ModelSerializer):
         cart = validated_data.pop("_cart")
         request = self.context["request"]
 
+        # The 'atomic' block guarantees all of this succeeds, or NONE of it saves.
         with transaction.atomic():
             cart_items = list(cart.items.select_related("item"))
+
+            # 1. Check stock and deduct inventory BEFORE creating the order
+            for ci in cart_items:
+                product = ci.item
+                
+                if product.inventory < ci.quantity:
+                    # If out of stock, this breaks the transaction and sends a 400 error
+                    raise serializers.ValidationError(
+                        {"error": f"Your requested quantity for {product.title} is bigger than what we have in stock. We have only {product.inventory} left!"}
+                    )
+                
+                # 2. Subtract the stock and save the product
+                product.inventory -= ci.quantity
+                product.save()
+
+            # 3. Calculate total and create the final order
             total = sum(ci.quantity * ci.item.get_effective_price() for ci in cart_items)
 
             order = Order.objects.create(user=request.user, total_price=total)
+            
             OrderItem.objects.bulk_create([
                 OrderItem(
                     order=order,
@@ -70,6 +88,8 @@ class OrderCreateSerializer(serializers.ModelSerializer):
                 )
                 for ci in cart_items
             ])
+            
+            # 4. Empty the cart
             cart.items.all().delete()
 
         return order
