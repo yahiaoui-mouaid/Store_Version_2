@@ -5,6 +5,7 @@ from django.conf.urls.static import static
 from rest_framework.routers import DefaultRouter
 from products.views import CategoryViewSet, ProductViewSet, BrandViewSet, WishlistViewSet, WishlistItemViewSet
 
+from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView, SpectacularRedocView
 
 
 router = DefaultRouter()
@@ -38,6 +39,12 @@ urlpatterns = [
 
     # Centralized API router
     path('api/', include(router.urls)),
+
+    # drf-spectacular endpoints
+    path('api/schema/', SpectacularAPIView.as_view(), name='schema'),
+    path('api/docs/', SpectacularSwaggerView.as_view(url_name='schema'), name='swagger-ui'),
+    path('api/redoc/', SpectacularRedocView.as_view(url_name='schema'), name='redoc'),
+
 ]
 
 
